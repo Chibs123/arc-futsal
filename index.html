@@ -355,6 +355,22 @@ body.past .ticker{display:none}
 @media(max-width:430px){.brand p{display:block}.brand .org{display:none}}
 @media(max-width:520px){.brand{flex-wrap:wrap;row-gap:8px}.hdr-r{flex:1 1 100%;margin-left:0}.escs{flex:1}.escs button{flex:1;padding:6px 10px;font-size:14px}.devbtn span{display:inline}.devbtn{padding:6px 12px}}
 .brand .season select{width:auto!important;flex:none;max-width:none}
+
+/* época futura */
+.fut{background:radial-gradient(120% 120% at 50% 0%,color-mix(in srgb,var(--acc) 16%,var(--panel)),var(--panel) 65%)}
+.fut-in{display:grid;justify-items:center;text-align:center;gap:12px;padding:34px 18px 26px}
+.fut h2{margin:0;font:800 clamp(30px,5vw,48px)/1.05 "Barlow Condensed";text-transform:uppercase}
+.fut-cd{grid-template-columns:repeat(4,minmax(64px,96px))}.fut-cd b{font-size:clamp(30px,6vw,52px)}
+.fut-cups{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;padding:8px 0}
+.fut-cup{display:grid;justify-items:center;gap:8px;text-align:center}.fut-cup b{font-size:14px;color:var(--soft)}
+.tlogo.sil{position:relative;width:78px;height:78px}.tlogo.sil .tl-img{background:var(--field)!important;border:1px solid var(--line)}
+.tlogo.sil .tl-img{overflow:hidden}.tlogo.sil img{filter:grayscale(1) contrast(1.4) brightness(.55);opacity:.55}.tlogo.sil svg{opacity:.35}
+.tlogo.sil .q{position:absolute;inset:0;display:grid;place-items:center;font:800 34px "Barlow Condensed";color:var(--acc2);text-shadow:0 0 16px color-mix(in srgb,var(--acc2) 45%,transparent)}
+.view.on .fut-cup{animation:pop .5s cubic-bezier(.3,1.4,.5,1) both;animation-delay:var(--d)}
+.view.on .tlogo.sil .q{animation:qpulse 2.4s ease-in-out infinite}@keyframes qpulse{50%{transform:scale(1.15);opacity:.7}}
+.fut-v{font-size:19px;text-align:left}
+@media(max-width:700px){.fut-cups{grid-template-columns:repeat(3,minmax(0,1fr))}.fut-cd{grid-template-columns:repeat(4,minmax(0,1fr))}.tlogo.sil{width:64px;height:64px}}
+@media (prefers-reduced-motion:reduce){.view.on .fut-cup,.view.on .tlogo.sil .q{animation:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack-t td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1063,25 +1079,42 @@ function h2hPanel(){
 
 
 // ---- Épocas: cada época tem os seus dados. Só a atual tem registos por agora. ----
-const SEASONS=[{id:'2026-27',label:'2026/27',current:true},{id:'2025-26',label:'2025/26'}];
+// future:true = época que ainda não começou; start = data prevista (AAAA-MM-DD), fácil de mudar.
+const SEASONS=[{id:'2027-28',label:'2027/28',future:true,start:'2027-09-01'},{id:'2026-27',label:'2026/27',current:true},{id:'2025-26',label:'2025/26'}];
 let SEASON=(()=>{try{const v=localStorage.getItem('arc-season');return SEASONS.some(x=>x.id===v)?v:SEASONS.find(x=>x.current).id}catch(e){return SEASONS[0].id}})();
 const SL=()=>SEASONS.find(x=>x.id===SEASON).label;
 const isCur=()=>SEASONS.find(x=>x.id===SEASON).current;
+
+function renderFuture(){
+  const S=SEASONS.find(x=>x.id===SEASON),cur=SEASONS.find(x=>x.current).id,d=S.start+'T09:00';
+  const cups=[['invernal','Taça Invernal'],['linha','Taça da Linha'],[null,'Taça Oeste'],['velha','Velha Guarda'],['ribatejo','Taça à Ribatejo'],[null,'Supertaça']];
+  const cd=`<div class="cd fut-cd" data-cd="${d}" role="timer" aria-label="Contagem decrescente para a nova época">${['Dias','Horas','Min','Seg'].map(l=>`<div><b>--</b><span>${l}</span></div>`).join('')}</div>`;
+  const ban=`<div class="vet-banner"><b>Época ${S.label}</b> · Ainda não começou <button class="btn sm" data-season="${cur}">Voltar à época atual</button></div>`;
+  $('#v-noticias').innerHTML=`<div class="stack"><section class="panel fut rise"><div class="fut-in">
+   <span class="kick"><i></i>Época ${esc(S.label)}</span><h2>A próxima época começa em…</h2>${cd}
+   <p class="tag">Data prevista: ${esc(fmtDate(S.start,{day:'numeric',month:'long',year:'numeric'}))}</p></div></section>
+   ${panel('Quem vai levantar a taça?','',`<div class="fut-cups">${cups.map(([k,n],i)=>`<div class="fut-cup" style="--d:${i*90}ms"><div class="tlogo sil">${tlogo(k)}<span class="q">?</span></div><b>${esc(n)}</b></div>`).join('')}</div>`)}
+   <section class="panel rise"><div class="pb"><span class="kick"><i></i>Versículo da nova época</span><blockquote class="devo-q fut-v">“Irmãos, quanto a mim, não julgo que o haja alcançado; mas uma coisa faço, e é que, esquecendo-me das coisas que atrás ficam e avançando para as que estão diante de mim, prossigo para o alvo, pelo prémio da soberana vocação de Deus em Cristo Jesus.”<cite>Filipenses 3:13-14</cite></blockquote></div></section>
+   <div class="btns" style="margin:0"><button class="btn pri" data-season="${cur}">Ver a época atual</button></div></div>`;
+  const one=t=>`<div class="stack">${ban}${panel(t,'',vetEmpty('Sem dados',''))}</div>`;
+  ['invernal','linha'].forEach(k=>$('#v-'+k).innerHTML=one(`${navL(k,VIEWS.find(v=>v[0]===k)[1])} · ${S.label}`));
+  $('#v-equipas').innerHTML=one(`Plantéis · ${S.label}`);$('#v-ranking').innerHTML=one(`Ranking & estatísticas · ${S.label}`);$('#v-jogos').innerHTML=one(`Torneios · época ${S.label}`);
+}
 function renderArchive(){
-  const ban=`<div class="vet-banner"><b>Época ${SL()}</b> · Ainda não há registos desta época no site. <button class="btn sm" data-season="${SEASONS.find(x=>x.current).id}">Voltar à época atual</button></div>`;
-  const E=ESC==='vet'?'Veteranos':'Seniores';
-  const one=(t,x)=>`<div class="stack">${ban}${panel(t,'',vetEmpty('Sem registos',x))}</div>`;
-  $('#v-noticias').innerHTML=`<div class="grid"><div class="stack">${ban}${panel(`Notícias · ${E}`,'',vetEmpty('Sem registos',`As notícias da época ${SL()} aparecem aqui quando forem carregadas.`))}</div><aside class="stack">${devoAside()}</aside></div>`;
-  ['invernal','linha'].forEach(k=>$('#v-'+k).innerHTML=one(`${navL(k,VIEWS.find(v=>v[0]===k)[1])} · ${SL()}`,'Classificações, jogos e marcadores desta taça aparecem aqui quando houver dados.'));
-  $('#v-equipas').innerHTML=one(`Plantéis · ${E} · ${SL()}`,'Os plantéis desta época aparecem aqui quando forem carregados.');
-  $('#v-ranking').innerHTML=one(`Ranking & estatísticas · ${SL()}`,'O ranking e as estatísticas desta época aparecem aqui quando forem carregados.');
-  $('#v-jogos').innerHTML=one(`Torneios · época ${SL()}`,'Os torneios desta época aparecem aqui quando forem carregados.');
+  const ban=`<div class="vet-banner"><b>Época ${SL()}</b> · Sem dados <button class="btn sm" data-season="${SEASONS.find(x=>x.current).id}">Voltar à época atual</button></div>`;
+  const E=ESC==='vet'?'Veteranos':'Seniores',none=vetEmpty('Sem dados','');
+  const one=t=>`<div class="stack">${ban}${panel(t,'',none)}</div>`;
+  $('#v-noticias').innerHTML=`<div class="grid"><div class="stack">${ban}${panel(`Notícias · ${E}`,'',none)}</div><aside class="stack">${devoAside()}</aside></div>`;
+  ['invernal','linha'].forEach(k=>$('#v-'+k).innerHTML=one(`${navL(k,VIEWS.find(v=>v[0]===k)[1])} · ${SL()}`));
+  $('#v-equipas').innerHTML=one(`Plantéis · ${E} · ${SL()}`);
+  $('#v-ranking').innerHTML=one(`Ranking & estatísticas · ${SL()}`);
+  $('#v-jogos').innerHTML=one(`Torneios · época ${SL()}`);
 }
 // ---- Escalões: Seniores / Veteranos. Os Veteranos ainda não contam: vista preparada mas vazia. ----
 let ESC=(()=>{try{return localStorage.getItem('arc-esc')==='vet'?'vet':'sen'}catch(e){return 'sen'}})();
 const VETN={invernal:['Velha Guarda 1','VG 1'],linha:['Velha Guarda 2','VG 2']};
 const navL=(k,l)=>ESC==='vet'&&VETN[k]?VETN[k][0]:l, navS=k=>ESC==='vet'&&VETN[k]?VETN[k][1]:ICO[k][0];
-const vetEmpty=(title,txt)=>`<div class="vet-empty rise"><div class="ve-ic">${VETICO}</div><h3>${title}</h3><p>${txt}</p></div>`;
+const vetEmpty=(title,txt)=>`<div class="vet-empty rise"><div class="ve-ic">${VETICO}</div><h3>${title}</h3>${txt?`<p>${txt}</p>`:''}</div>`;
 const VETICO='<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
 const vetBanner='<div class="vet-banner"><b>Veteranos</b> · Os dados deste escalão ainda não estão a contar. Tudo o que vês aqui é a estrutura preparada.</div>';
 function renderVet(){
@@ -1095,9 +1128,9 @@ function renderVet(){
   $('#v-ranking').innerHTML=`<div class="stack">${vetBanner}${panel('Ranking & estatísticas · Veteranos','',vetEmpty('Ainda não contam','O ranking e as estatísticas dos Veteranos começam a contar quando houver dados.'))}</div>`;
   $('#v-jogos').innerHTML=`<div class="stack">${vetBanner}${calPanel(vg,'Torneios de Veteranos')}</div>`;
 }
-function setSeasonUI(){const sel=$('#season');sel.innerHTML=SEASONS.map(x=>`<option value="${x.id}"${x.id===SEASON?' selected':''}>${x.label}${x.current?'':' · arquivo'}</option>`).join('');document.body.classList.toggle('past',!isCur())}
+function setSeasonUI(){const sel=$('#season');sel.innerHTML=SEASONS.map(x=>`<option value="${x.id}"${x.id===SEASON?' selected':''}>${x.label}${x.current?'':x.future?' · em breve':' · arquivo'}</option>`).join('');document.body.classList.toggle('past',!isCur())}
 function renderAll(){setSeasonUI();document.body.classList.toggle('vet',ESC==='vet');document.querySelectorAll('[data-esc]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.esc===ESC));
-  if(!isCur())renderArchive();else if(ESC==='vet')renderVet();else{renderNews();renderComp('invernal');renderComp('linha');renderTeams();renderRanking();renderCal()}
+  if(SEASONS.find(x=>x.id===SEASON).future)renderFuture();else if(!isCur())renderArchive();else if(ESC==='vet')renderVet();else{renderNews();renderComp('invernal');renderComp('linha');renderTeams();renderRanking();renderCal()}
   renderDevos();buildNav();VIEWS.forEach(([k])=>stagger($('#v-'+k)));stagger($('#v-devocionais'));tickCd();}
 // ---- Devocionais (1 por semana). Exemplos: substituir quando houver textos reais. ----
 const DEVOS=[
