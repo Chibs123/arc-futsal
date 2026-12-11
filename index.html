@@ -371,6 +371,7 @@ body.past .ticker{display:none}
 .fut-v{font-size:19px;text-align:left}
 @media(max-width:700px){.fut-cups{grid-template-columns:repeat(3,minmax(0,1fr))}.fut-cd{grid-template-columns:repeat(4,minmax(0,1fr))}.tlogo.sil{width:64px;height:64px}}
 @media (prefers-reduced-motion:reduce){.view.on .fut-cup,.view.on .tlogo.sil .q{animation:none}}
+body.devo .ticker{display:none}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack-t td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -996,7 +997,7 @@ $('#tk').innerHTML=TK+TK.replace(/<span>/g,'<span aria-hidden="true">');
 function show(v){
   if(!VIEWS.some(x=>x[0]===v)&&v!=='devocionais')v='noticias';const nb=document.getElementById('t-'+v);if(nb&&!MQ.matches)nb.parentElement.scrollLeft=nb.offsetLeft-40;
   VIEWS.forEach(([k])=>{$('#v-'+k).classList.toggle('on',k===v);document.getElementById('t-'+k).setAttribute('aria-selected',k===v)});
-  $('#v-devocionais').classList.toggle('on',v==='devocionais');document.querySelector('.devbtn').setAttribute('aria-pressed',v==='devocionais');document.querySelector('nav .ind').style.opacity=v==='devocionais'?0:1;
+  $('#v-devocionais').classList.toggle('on',v==='devocionais');document.querySelector('.devbtn').setAttribute('aria-pressed',v==='devocionais');document.querySelector('nav .ind').style.opacity=v==='devocionais'?0:1;document.body.classList.toggle('devo',v==='devocionais');
   document.querySelectorAll('header [data-esc]').forEach(b=>b.setAttribute('aria-pressed',v!=='devocionais'&&b.dataset.esc===ESC));
   moveInd();countUp($('#v-'+v));if(v==='equipas')centerPill();
 }
