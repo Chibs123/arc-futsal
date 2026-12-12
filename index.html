@@ -1086,7 +1086,7 @@ function h2hPanel(){
 
 // ---- Épocas: cada época tem os seus dados. Só a atual tem registos por agora. ----
 // future:true = época que ainda não começou; start = data prevista (AAAA-MM-DD), fácil de mudar.
-const SEASONS=[{id:'2027-28',label:'2027/28',future:true,start:'2027-09-01'},{id:'2026-27',label:'2026/27',current:true},{id:'2025-26',label:'2025/26'}];
+const SEASONS=[{id:'2027-28',label:'2027/28',future:true,start:'2027-09-01'},{id:'2026-27',label:'2026/27',current:true}];
 let SEASON=(()=>{try{const v=localStorage.getItem('arc-season');return SEASONS.some(x=>x.id===v)?v:SEASONS.find(x=>x.current).id}catch(e){return SEASONS[0].id}})();
 const SL=()=>SEASONS.find(x=>x.id===SEASON).label;
 const isCur=()=>SEASONS.find(x=>x.id===SEASON).current;
