@@ -463,15 +463,26 @@ button,a,[data-player],[data-team],[data-news],[data-go],select{touch-action:man
  #hmini .hmn-top{display:flex;align-items:center;gap:8px;background:none;border:0;color:var(--ink);padding:0;min-height:36px;flex:none}
  #hmini .hmn-logo{width:30px;height:30px;border-radius:50%;background:#fff;display:grid;place-items:center;overflow:hidden}#hmini .hmn-logo img{width:30px;height:30px;object-fit:cover}
  header .brand{display:none}header{border-bottom:0;background:none}body{padding-top:calc(66px + env(safe-area-inset-top))}
- #hmini .hmn-season{font-size:0;flex:none}#hmini .hmn-season select{width:94px!important;font-size:13px;background-color:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12);min-height:34px;border-radius:99px;padding:4px 24px 4px 10px}
+ #hmini .hmn-season{position:relative;flex:none}
+ #season-btn{display:flex;align-items:center;gap:8px;min-height:34px;padding:4px 12px;border-radius:99px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:var(--acc2);font:600 13px Barlow,system-ui;cursor:pointer}
+ #season-btn[aria-expanded=true]{background:rgba(255,255,255,.14)}#season-btn[aria-expanded=true] svg{transform:rotate(180deg)}#season-btn svg{transition:transform .2s}
+ #season-menu{position:absolute;top:calc(100% + 10px);left:-6px;min-width:210px;white-space:nowrap;padding:6px;border-radius:18px;display:flex;flex-direction:column;gap:2px;
+  background:linear-gradient(180deg,#2c2c2f,#202022);
+  border:1px solid rgba(255,255,255,.15);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 14px 34px rgba(0,0,0,.6);animation:smin .18s cubic-bezier(.2,.8,.2,1)}
+ #season-menu[hidden]{display:none}
+ @keyframes smin{from{opacity:0;transform:translateY(-6px) scale(.97)}}
+ #season-menu button{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:44px;padding:8px 12px;border:0;border-radius:12px;background:none;color:var(--ink);font:600 15px Barlow,system-ui;text-align:left}
+ #season-menu button small{color:var(--mut);font-size:12px;font-weight:600}
+ #season-menu button[aria-checked=true]{background:rgba(241,194,27,.14);color:var(--acc2)}#season-menu button[aria-checked=true] small{color:var(--acc2)}
+ #season-menu button:focus-visible{outline:2px solid var(--acc2);outline-offset:-2px}
  #hmini .hdr-r{flex:0 1 auto!important;margin-left:auto!important;gap:6px;flex-wrap:nowrap}
  #hmini .devbtn{padding:6px 8px!important;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12);min-height:34px}#hmini .devbtn span{display:none!important}
  #hmini .escs{flex:0 1 auto!important;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12)}
  #hmini .escs button{flex:0 0 auto!important;padding:5px 9px!important;font-size:12px!important}
 }
-@media(max-width:360px){#hmini{gap:5px;left:6px;right:6px}#hmini .hmn-season select{width:80px!important;font-size:12px;padding:4px 18px 4px 8px}#hmini .escs button{padding:5px 7px!important}#hmini .devbtn{padding:6px 7px!important}}
+@media(max-width:360px){#hmini{gap:5px;left:6px;right:6px}#season-btn{padding:4px 9px;font-size:12px;gap:6px}#hmini .escs button{padding:5px 7px!important}#hmini .devbtn{padding:6px 7px!important}}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){#hmini{background:rgba(28,28,30,.94)}}
-@media (prefers-reduced-motion:reduce){#hmini{transition:none}}
+@media (prefers-reduced-motion:reduce){#hmini{transition:none}#season-menu{animation:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack-t td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1110,8 +1121,15 @@ function renderCal(){$('#v-jogos').innerHTML=`<div class="stack">${calPanel(TOUR
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches,MQ=matchMedia('(max-width:700px)');
 // Telemóvel: cabeçalho compacto em vidro que aparece ao fazer scroll (modelo B escolhido pelo Chibs)
 {const hm=document.createElement('div');hm.id='hmini';hm.setAttribute('aria-hidden','true');
- hm.innerHTML=`<button class="hmn-top" aria-label="Voltar ao topo" tabindex="-1"><span class="hmn-logo"><img src="${TLOGOS.arc[0]}" alt=""></span></button><label class="season hmn-season">Época <select id="season-m" aria-label="Escolher época"></select></label>`+document.querySelector('.hdr-r').outerHTML;
+ hm.innerHTML=`<button class="hmn-top" aria-label="Voltar ao topo" tabindex="-1"><span class="hmn-logo"><img src="${TLOGOS.arc[0]}" alt=""></span></button><div class="hmn-season"><button id="season-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="season-menu" aria-label="Época"><span id="season-lbl"></span><svg width="10" height="6" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><div id="season-menu" role="menu" aria-label="Escolher época" hidden></div></div>`+document.querySelector('.hdr-r').outerHTML;
  hm.querySelectorAll('button,select').forEach(b=>b.tabIndex=-1);
+ const sb=hm.querySelector('#season-btn'),smn=hm.querySelector('#season-menu');
+ const smOpen=o=>{smn.hidden=!o;sb.setAttribute('aria-expanded',o);if(o)(smn.querySelector('[aria-checked=true]')||smn.querySelector('button'))?.focus()};
+ sb.onclick=e=>{e.stopPropagation();smOpen(smn.hidden)};
+ smn.addEventListener('click',e=>{if(e.target.closest('[data-season]')){smOpen(false);sb.focus()}});
+ smn.addEventListener('keydown',e=>{const it=[...smn.querySelectorAll('button')],k=it.indexOf(document.activeElement);if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();it[(k+(e.key==='ArrowDown'?1:it.length-1))%it.length].focus()}else if(e.key==='Escape'||e.key==='Tab'){smOpen(false);sb.focus()}});
+ document.addEventListener('click',e=>{if(!smn.hidden&&!e.target.closest('.hmn-season'))smOpen(false)});
+ addEventListener('scroll',()=>{if(!smn.hidden)smOpen(false)},{passive:true});
  document.body.append(hm);hm.querySelector('.hmn-top').onclick=()=>scrollTo({top:0,behavior:RM?'auto':'smooth'});
  const hd=document.querySelector('header');let on=false,tk=0;
  const upd=()=>{tk=0;const v=MQ.matches;if(v!==on){on=v;hm.classList.toggle('on',v);hm.setAttribute('aria-hidden',!v);hm.querySelectorAll('button,select').forEach(b=>b.tabIndex=v?0:-1)}};
@@ -1284,7 +1302,7 @@ function renderVet(){
   $('#v-ranking').innerHTML=`<div class="stack">${vetBanner}${panel('Ranking & estatísticas · Veteranos','',vetEmpty('Ainda não contam','O ranking e as estatísticas dos Veteranos começam a contar quando houver dados.'))}</div>`;
   $('#v-jogos').innerHTML=`<div class="stack">${vetBanner}${calPanel(vg,'Torneios de Veteranos')}</div>`;
 }
-function setSeasonUI(){const sel=$('#season'),sm=$('#season-m');sel.innerHTML=SEASONS.map(x=>`<option value="${x.id}"${x.id===SEASON?' selected':''}>${x.label}${x.current?'':x.future?' · em breve':' · arquivo'}</option>`).join('');if(sm)sm.innerHTML=SEASONS.map(x=>`<option value="${x.id}"${x.id===SEASON?' selected':''}>${x.label}</option>`).join('');document.body.classList.toggle('past',!isCur())}
+function setSeasonUI(){const sel=$('#season');sel.innerHTML=SEASONS.map(x=>`<option value="${x.id}"${x.id===SEASON?' selected':''}>${x.label}${x.current?'':x.future?' · em breve':' · arquivo'}</option>`).join('');const sl=$('#season-lbl'),smn=$('#season-menu');if(sl)sl.textContent=SL();if(smn)smn.innerHTML=SEASONS.map(x=>`<button type="button" role="menuitemradio" aria-checked="${x.id===SEASON}" data-season="${x.id}"><span>Época ${x.label}</span><small>${x.current?'Atual':x.future?'Em breve':'Arquivo'}</small></button>`).join('');document.body.classList.toggle('past',!isCur())}
 function renderAll(){{const rp=t=>{const r=RANKING_ARC.find(x=>x.team===t);return r?r.pos:999};TEAMS_ORDER.sort((x,y)=>rp(x)-rp(y))}setSeasonUI();document.body.classList.toggle('vet',ESC==='vet');document.querySelectorAll('[data-esc]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.esc===ESC));
   if(SEASONS.find(x=>x.id===SEASON).future)renderFuture();else if(!isCur())renderArchive();else if(ESC==='vet')renderVet();else{renderNews();renderComp('invernal');renderComp('linha');renderTeams();renderRanking();renderCal()}
   renderDevos();renderPalmares();renderSobre();renderInscricao();buildNav();VIEWS.forEach(([k])=>stagger($('#v-'+k)));EXTRA.forEach(k=>stagger($('#v-'+k)));tickCd();}
@@ -1336,7 +1354,7 @@ function renderDevos(){
   <p class="note" style="margin:0">Os textos acima são exemplos para mostrar o formato. Os versículos são reais (Almeida); a reflexão e o autor serão substituídos.</p></div>`}
 function openDevo(i){const d=DEVOS[i];openDlg(`<div class="nx-top"><span class="kick"><i></i>Devocional · ${esc(fmtDate(d.date,{day:'numeric',month:'long',year:'numeric'}))}</span>${exB(d)}</div><h2 id="dlg-t" class="dlg-h">${esc(d.title)}</h2><blockquote class="devo-q">“${esc(d.verse)}”<cite>${esc(d.ref)}</cite></blockquote><div class="dlg-body"><p>${esc(d.body)}</p></div><p class="tag">${esc(d.author)}</p><div class="btns"><button class="btn" data-close>Fechar</button></div>`)}
 renderAll();
-document.addEventListener('change',e=>{if(e.target.id==='season'||e.target.id==='season-m'){SEASON=e.target.value;try{localStorage.setItem('arc-season',SEASON)}catch(_){}renderAll();const v=location.hash.slice(1);show(v==='devocionais'?'noticias':v);if(v==='devocionais')location.hash='noticias';return}
+document.addEventListener('change',e=>{if(e.target.id==='season'){SEASON=e.target.value;try{localStorage.setItem('arc-season',SEASON)}catch(_){}renderAll();const v=location.hash.slice(1);show(v==='devocionais'?'noticias':v);if(v==='devocionais')location.hash='noticias';return}
   if(e.target.id==='hh-a'||e.target.id==='hh-b'){const A=$('#hh-a').value,B=$('#hh-b').value;rival=B;if(A!==team){team=A;if(rival===team)rival=null}const y=scrollY;renderTeams();countUp($('#v-equipas'));scrollTo(0,y);$('#'+e.target.id).focus({preventScroll:true})}});
 addEventListener('resize',moveInd);document.fonts&&document.fonts.ready.then(moveInd);
 document.addEventListener('click',e=>{
