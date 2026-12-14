@@ -398,12 +398,14 @@ body.past .ticker{display:none}
 body.devo .ticker{display:none}
 .flinks{display:flex;flex-wrap:wrap;gap:6px 18px;margin-bottom:10px}.flinks button{all:unset;cursor:pointer;color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line)}.flinks button:hover{text-decoration-color:var(--acc)}
 .pal-t{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;padding:14px 16px;border-bottom:1px solid var(--row)}.pal-t:last-child{border-bottom:0}.pal-t .tlogo{width:52px;height:52px}
-.pal-t h3{margin:0 0 8px;font-size:20px}.pal-pod{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}.pal-pod>div{display:flex;align-items:center;gap:8px}.pal-pod small{color:var(--mut);font-size:12.5px;text-transform:uppercase;letter-spacing:.04em}
-.pal-aw{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.pal-t h3{margin:0;font-size:20px;line-height:1.15}.pal-t h3 .plink b{font:inherit}
+.pal-pod{display:grid;grid-template-columns:repeat(3,max-content);gap:6px 22px;margin-top:8px}.pal-pod>div{display:flex;align-items:center;gap:8px;min-width:0}
+.pal-aw{margin-top:8px}
+.medal.s{color:#c7ccd4;border-color:color-mix(in srgb,#c7ccd4 40%,var(--line))}.medal.b{color:#d39462;border-color:color-mix(in srgb,#d39462 45%,var(--line))}
 .pal-s{padding:10px 16px;background:var(--field);border-bottom:1px solid var(--row);font:700 15px Barlow;color:var(--soft)}
 .medal{display:inline-grid;place-items:center;min-width:26px;height:22px;border-radius:6px;font-weight:700;font-size:13px;padding:0 6px;background:var(--field);border:1px solid var(--line)}.medal.g{color:#e9c46a;border-color:color-mix(in srgb,#e9c46a 45%,var(--line))}
 .about p{margin:0 0 10px;color:var(--soft);max-width:75ch}.about p:last-child{margin:0}.about ul{margin:0 0 10px;padding-left:20px;color:var(--soft)}.about li{margin:4px 0}.about .todo{color:var(--mut);font-style:italic}
-@media(max-width:600px){.pal-t{grid-template-columns:40px minmax(0,1fr);gap:12px;padding:14px}.pal-t .tlogo{width:40px;height:40px}.pal-t h3{font-size:18px}}
+@media(max-width:600px){.pal-t{grid-template-columns:40px minmax(0,1fr);gap:12px;padding:14px}.pal-t .tlogo{width:40px;height:40px}.pal-t h3{font-size:18px}.pal-pod{grid-template-columns:minmax(0,1fr);gap:6px}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack-t td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -431,7 +433,7 @@ body.devo .ticker{display:none}
   <section class="view" id="v-sobre"></section>
 </main>
 <dialog id="dlg" aria-labelledby="dlg-t"><div class="dlg-in" id="dlg-c"></div></dialog>
-<footer><div class="wrap"><nav class="flinks" aria-label="Mais"><button data-go="palmares">Palmarés</button><button data-go="sobre">Sobre a ARC</button><button data-go="devocionais">Devocionais</button></nav>ARC · Associação Reino de Cristo — Portal de futsal. Proposta de design 1 · Pavilhão. <span id="datasrc">A carregar os dados da folha da ARC…</span></div></footer>
+<footer><div class="wrap"><div class="flinks" role="navigation" aria-label="Mais"><button data-go="palmares">Palmarés</button><button data-go="sobre">Sobre a ARC</button><button data-go="devocionais">Devocionais</button></div>ARC · Associação Reino de Cristo — Portal de futsal. Proposta de design 1 · Pavilhão. <span id="datasrc">A carregar os dados da folha da ARC…</span></div></footer>
 <script>const RANKING_ARC = [
   { pos: 1, team: `Metamorfose`, pts: 1111.40, games: 11 },
   { pos: 2, team: `Arrifana/RM`, pts: 1045.51, games: 5 },
@@ -1222,13 +1224,14 @@ function palmares(){
 }
 function renderPalmares(){
   const P=palmares(),seasons=[...new Set(P.comps.map(c=>c.season))];
-  const pod=(lab,t,cls)=>t?`<div><small>${lab}</small>${tl(t)}</div>`:'';
+  const pod=(lab,t,cls)=>t?`<div><span class="medal ${cls}" title="${lab}">${lab}</span>${tl(t)}</div>`:'';
+  const ISTAR='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>';
   $('#v-palmares').innerHTML=`<div class="stack"><div class="panel chead rise"><div class="tlogo big"><span class="tl-img none">${TROPHY}</span></div><div class="ch-main"><span class="tag">ARC · Todas as épocas</span><h2>Palmarés</h2><div class="ch-meta"><span class="tag">${P.comps.length} ${P.comps.length===1?'torneio concluído':'torneios concluídos'} · campeões, pódios e prémios individuais</span></div></div></div>
   ${panel('Campeões por época','Mais recentes primeiro',P.comps.length?seasons.map(se=>`<div class="pal-s">Época ${esc(se)}</div>${P.comps.filter(c=>c.season===se).map(c=>`<div class="pal-t"><div class="tlogo">${tlogo(c.logo)}</div><div><h3>${c.go?`<button class="plink" data-go="${c.go}"><b>${esc(c.name)}</b></button>`:esc(c.name)}</h3>
-   <div class="pal-pod">${pod('Campeão',c.ch)}${pod('Finalista',c.vi)}${pod('3.º lugar',c.t3)}</div>
-   ${c.prizes.length?`<div class="pal-aw">${c.prizes.map(p=>`<span class="badge ok">${esc(p.prize)}: ${pb(p.name,esc(p.name))}</span>`).join('')}</div>`:''}</div></div>`).join('')}`).join(''):'<p class="pb" style="margin:0;color:var(--mut)">Ainda sem torneios concluídos.</p>',true)}
+   <div class="pal-pod">${pod('1.º',c.ch,'g')}${pod('2.º',c.vi,'s')}${pod('3.º',c.t3,'b')}</div>
+   ${c.prizes.length?`<div class="tr-meta pal-aw">${c.prizes.map(p=>`<span>${ISTAR}<span>${esc(p.prize)}: ${pb(p.name,`<b>${esc(p.name)}</b>`)}</span></span>`).join('')}</div>`:''}</div></div>`).join('')}`).join(''):'<p class="pb" style="margin:0;color:var(--mut)">Ainda sem torneios concluídos.</p>',true)}
   <div class="two">
-  ${panel('Por equipa','Títulos, finais e pódios',`<div class="scroll"><table><thead><tr><th>Equipa</th><th class="n" title="Campeão">🏆</th><th class="n" title="Finalista">2.º</th><th class="n" title="3.º lugar">3.º</th></tr></thead><tbody>${P.teams.map(r=>`<tr><td>${tl(r.team)}</td><td class="n"><span class="medal${r.t?' g':''}">${r.t}</span></td><td class="n">${r.v}</td><td class="n">${r.b}</td></tr>`).join('')||'<tr><td colspan="4" style="color:var(--mut)">Sem dados.</td></tr>'}</tbody></table></div>`,true)}
+  ${panel('Por equipa','Títulos, finais e pódios',`<div class="scroll"><table><thead><tr><th>Equipa</th><th class="n" title="Campeão">🏆</th><th class="n" title="Finalista">2.º</th><th class="n" title="3.º lugar">3.º</th></tr></thead><tbody>${P.teams.map(r=>`<tr><td>${tl(r.team)}</td><td class="n">${r.t?`<span class="medal g">${r.t}</span>`:'0'}</td><td class="n">${r.v}</td><td class="n">${r.b}</td></tr>`).join('')||'<tr><td colspan="4" style="color:var(--mut)">Sem dados.</td></tr>'}</tbody></table></div>`,true)}
   ${panel('Por jogador','Prémios individuais',P.players.length?`<div class="scroll"><table><thead><tr><th>Jogador</th><th class="n">Prémios</th></tr></thead><tbody>${P.players.map(r=>`<tr><td><span class="pcell">${avatar(r.name,r.team)}<span>${pb(r.name,`<b>${esc(r.name)}</b>`)}<span class="tag" style="display:block">${r.list.map(p=>esc(p.prize)+' · '+esc(p.tour)).join('<br>')}</span></span></span></td><td class="n"><span class="medal g">${r.list.length}</span></td></tr>`).join('')}</tbody></table></div>`:'<p class="pb" style="margin:0;color:var(--mut)">Ainda sem prémios individuais registados.</p>',true)}
   </div></div>`;
 }
