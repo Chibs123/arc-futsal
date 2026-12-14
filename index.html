@@ -402,7 +402,7 @@ body.devo .ticker{display:none}
   <section class="view" id="v-devocionais"></section>
 </main>
 <dialog id="dlg" aria-labelledby="dlg-t"><div class="dlg-in" id="dlg-c"></div></dialog>
-<footer><div class="wrap">ARC · Associação Reino de Cristo — Portal de futsal. Proposta de design 1 · Pavilhão, com os dados de exemplo da base.</div></footer>
+<footer><div class="wrap">ARC · Associação Reino de Cristo — Portal de futsal. Proposta de design 1 · Pavilhão. <span id="datasrc">A carregar os dados da folha da ARC…</span></div></footer>
 <script>const RANKING_ARC = [
   { pos: 1, team: `Metamorfose`, pts: 1111.40, games: 11 },
   { pos: 2, team: `Arrifana/RM`, pts: 1045.51, games: 5 },
@@ -857,8 +857,8 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const fmtPts = (n) => n.toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 const INI_FIX = { 'Parede FC': 'PF', 'IEB Parede': 'PE' };
 const initials = (t) => INI_FIX[t] || t.replace(/^(IEB|IB)\s+/, '').split(/[\s/-]+/).filter(w => w.length > 1 && !/^(da|de|a|FC)$/.test(w)).slice(0, 2).map(w => w[0]).join('').toUpperCase().padEnd(2, t.replace(/^(IEB|IB)\s+/, '')[1].toUpperCase());
-// Jogos de 3.º/4.º lugar são só penáltis: não contam como jogo.
-const countsAsGame = (m) => !m.round.startsWith('3.º');
+// Todos os jogos contam (incluindo o de 3.º/4.º lugar), exceto os marcados "Conta para estatísticas = Não" na folha.
+const countsAsGame = (m) => m.stats !== false;
 const gamesOf = (team, compShort) => MATCHES.filter(m => countsAsGame(m) && m.comp.startsWith(compShort) && (m.home === team || m.away === team)).length;
 // Desempate dos marcadores: mais golos, depois menos jogos, depois mais MoTM.
 const scorerSort = (a, b) => b.goals - a.goals || a.games - b.games || b.motm - a.motm || a.name.localeCompare(b.name);
@@ -901,7 +901,7 @@ const bracket=(k)=>{const ff=matchesOf(k,'FF');const sf=ff.filter(m=>m.round.sta
 const pb=(n,inner)=>`<button class="plink" data-player="${esc(n)}">${inner||esc(n)}</button>`;
 const pc=(p)=>`<td>${pb(p.name,`<b>${esc(p.name)}</b>`)}<span class="pteam">${esc(p.team)}</span></td><td class="hm">${tl(p.team)}</td>`;
 const moreBtn=(n,lim)=>n>lim?`<div class="pb" style="padding-top:0"><button class="btn" data-expand>Ver todos (${n})</button></div>`:'';
-const scorersTable=(comp,withMotm)=>{const rows=players(comp);return `<div class="scroll lim"><table><thead><tr><th>#</th><th>Jogador</th><th class="hm">Equipa</th><th class="n">Golos</th><th class="n" title="Jogos">J</th>${withMotm?'<th class="n">MoTM</th>':''}<th class="n">CA</th><th class="n">CV</th></tr></thead><tbody>${rows.map((p,i)=>`<tr class="${i>=10?'xr':''}"><td class="pos">${i+1}</td>${pc(p)}<td class="n"><b>${p.goals}</b></td><td class="n">${p.games}</td>${withMotm?`<td class="n">${p.motm}</td>`:''}<td class="n">${p.yc}</td><td class="n">${p.rc}</td></tr>`).join('')}</tbody></table></div>${moreBtn(rows.length,10)}<p class="note pb" style="margin:0">Em caso de empate em golos, fica à frente quem fez menos jogos. O jogo de 3.º/4.º lugar é decidido só por penáltis e não conta como jogo.</p>`};
+const scorersTable=(comp,withMotm)=>{const rows=players(comp);return `<div class="scroll lim"><table><thead><tr><th>#</th><th>Jogador</th><th class="hm">Equipa</th><th class="n">Golos</th><th class="n" title="Jogos">J</th>${withMotm?'<th class="n">MoTM</th>':''}<th class="n">CA</th><th class="n">CV</th></tr></thead><tbody>${rows.map((p,i)=>`<tr class="${i>=10?'xr':''}"><td class="pos">${i+1}</td>${pc(p)}<td class="n"><b>${p.goals}</b></td><td class="n">${p.games}</td>${withMotm?`<td class="n">${p.motm}</td>`:''}<td class="n">${p.yc}</td><td class="n">${p.rc}</td></tr>`).join('')}</tbody></table></div>${moreBtn(rows.length,10)}<p class="note pb" style="margin:0">Em caso de empate em golos, fica à frente quem fez menos jogos. O jogo de 3.º/4.º lugar conta como jogo.</p>`};
 const court=`<svg class="court" viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.2"><rect pathLength="1" x="10" y="10" width="380" height="180"/><line pathLength="1" x1="200" y1="10" x2="200" y2="190"/><circle pathLength="1" cx="200" cy="100" r="30"/><circle cx="200" cy="100" r="2" fill="currentColor"/><path pathLength="1" d="M10 40 a60 60 0 0 1 60 60 a60 60 0 0 1 -60 60"/><path pathLength="1" d="M390 40 a60 60 0 0 0 -60 60 a60 60 0 0 0 60 60"/><rect pathLength="1" x="2" y="85" width="8" height="30"/><rect pathLength="1" x="390" y="85" width="8" height="30"/></svg>`;
 
 const INSCR_NEWS=(()=>{const r=MERCADO_INVERNAL.filter(x=>!x.status.startsWith('Emp'));const by={};r.forEach(x=>{(by[x.team]=by[x.team]||[]).push(x.name+(x.role==='Atleta'?'':' (treinador)'))});
@@ -916,10 +916,9 @@ function renderNews(){
    <p>${esc(h.body)}</p><div class="btns"><button class="btn pri" data-news="0">Ler notícia</button><button class="btn" data-go="invernal">Ver quadro da Taça Invernal</button><button class="btn" data-team="Metamorfose">Plantel do campeão</button></div></article>
   ${nextPanel()}
   <div class="kpis">
-   <button class="kpi" data-go="invernal"><span>Campeão Taça Invernal</span><b>Metamorfose</b><small>Final 6–4 vs Vale da Amoreira</small></button>
-   <button class="kpi" data-go="linha"><span>Campeão Taça da Linha</span><b>Arrifana/RM</b><small>2–2 (5–4 g.p.) vs Metamorfose</small></button>
-   <button class="kpi" data-go="ranking"><span>Líder Ranking ARC</span><b data-n="${RANKING_ARC[0].pts}" data-f="pts">${fmtPts(RANKING_ARC[0].pts)}</b><small>Metamorfose · 11 jogos</small></button>
-   <button class="kpi" data-go="ranking"><span>Melhor marcador</span><b>Gonçalo Madeira</b><small>10 golos · 3 MoTM</small></button>
+   ${['invernal','linha'].map(k=>{const c=COMPS[k],f=MATCHES.find(m=>m.comp===c.name&&m.isFinal);const opp=f?(f.home===c.champion?f.away:f.home):'';return `<button class="kpi" data-go="${k}"><span>Campeão ${esc(c.short)}</span><b>${esc(c.champion)}</b><small>${f?`Final ${f.hs}–${f.as}${f.pen?` (${esc(f.pen)})`:''} vs ${esc(opp.replace(/^IEB |^IB /,''))}`:''}</small></button>`}).join('')}
+   <button class="kpi" data-go="ranking"><span>Líder Ranking ARC</span><b data-n="${RANKING_ARC[0].pts}" data-f="pts">${fmtPts(RANKING_ARC[0].pts)}</b><small>${esc(RANKING_ARC[0].team)} · ${RANKING_ARC[0].games} jogos</small></button>
+   ${(()=>{const t=topScorers(1)[0];return t?`<button class="kpi" data-go="ranking"><span>Melhor marcador</span><b>${esc(t.name)}</b><small>${t.goals} golos · ${t.motm} MoTM</small></button>`:''})()}
   </div>
   <div class="news">${ALLNEWS.slice(1).map((n,i0,_,i=i0+1)=>`<article class="card"><span class="kick"><i></i>${esc(n.tag)}</span><h3>${esc(n.title)}</h3><p>${esc(n.body)}</p><button class="btn" data-news="${i}">Ler mais</button></article>`).join('')}</div>
   ${panel('Transferências & empréstimos',`Registo oficial ${SL()}`,`<div class="tf-list">${TRANSFERS.map(t=>`<div class="tf"><div class="tf-top">${pb(t.name,`<b>${esc(t.name)}</b>`)}<span class="badge loan">${esc(t.type)}</span><span class="tag tf-d">${esc(t.date)}</span></div><div class="tf-mv">${tl(t.from)}<span class="tf-ar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>${tl(t.to)}</div><div class="tf-ok"><span class="tf-p"><span class="tag">Aprovação da origem</span><span class="badge ok">${esc(t.okFrom)}</span></span><span class="tf-p"><span class="tag">Aprovação ARC</span><span class="badge ok">${esc(t.okArc)}</span></span></div></div>`).join('')}</div>`,true)}
@@ -996,9 +995,10 @@ function countUp(root){if(RM)return;root.querySelectorAll('[data-n]').forEach(el
  const fmt=v=>f==='pts'?fmtPts(v):f==='signed'?(Math.round(v)>0?'+':'')+Math.round(v):String(Math.round(v));
  const step=t=>{const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);el.textContent=fmt(to*e);if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)})}
 function moveInd(){const b=document.querySelector('nav button[aria-selected=true]'),i=document.querySelector('nav .ind');if(b&&i){i.style.width=b.offsetWidth+'px';i.style.transform=`translateX(${b.offsetLeft}px)`}}
-const TK=[...MATCHES.filter(m=>m.phase==='FF').reverse().map(m=>`<span><em>${esc(m.comp.replace(' 2026',''))} · ${esc(m.round)}</em><b>${esc(m.home)}</b><span class="sc" style="padding:0;border:0">${m.hs}–${m.as}</span><b>${esc(m.away)}</b>${m.pen?`<small>(${esc(m.pen)})</small>`:''}</span>`),
- `<span><em>Ranking ARC</em><b>1.º Metamorfose</b> ${fmtPts(RANKING_ARC[0].pts)} pts</span>`,`<span><em>Melhor marcador</em><b>Gonçalo Madeira</b> 10 golos</span>`,`<span><em>Mercado</em><b>Tiago Lino</b> emprestado ao Máquina a Olear</span>`].join('');
-$('#tk').innerHTML=TK+TK.replace(/<span>/g,'<span aria-hidden="true">');
+function buildTicker(){const ts=topScorers(1)[0],r0=RANKING_ARC[0],loan=TRANSFERS[0];const TK=[...MATCHES.filter(m=>m.phase==='FF').reverse().map(m=>`<span><em>${esc(m.comp.replace(' 2026',''))} · ${esc(m.round)}</em><b>${esc(m.home)}</b><span class="sc" style="padding:0;border:0">${m.hs}–${m.as}</span><b>${esc(m.away)}</b>${m.pen?`<small>(${esc(m.pen)})</small>`:''}</span>`),
+ r0?`<span><em>Ranking ARC</em><b>1.º ${esc(r0.team)}</b> ${fmtPts(r0.pts)} pts</span>`:'',ts?`<span><em>Melhor marcador</em><b>${esc(ts.name)}</b> ${ts.goals} golos</span>`:'',loan?`<span><em>Mercado</em><b>${esc(loan.name)}</b> emprestado ao ${esc(loan.to)}</span>`:''].join('');
+$('#tk').innerHTML=TK+TK.replace(/<span>/g,'<span aria-hidden="true">');}
+buildTicker();
 function show(v){
   if(!VIEWS.some(x=>x[0]===v)&&v!=='devocionais')v='noticias';const nb=document.getElementById('t-'+v);if(nb&&!MQ.matches)nb.parentElement.scrollLeft=nb.offsetLeft-40;
   VIEWS.forEach(([k])=>{$('#v-'+k).classList.toggle('on',k===v);document.getElementById('t-'+k).setAttribute('aria-selected',k===v)});
@@ -1029,7 +1029,7 @@ function teamStatsPanel(){
   rows.forEach(r=>{r.dg=r.gm-r.gs;r.mgm=r.gm/r.j;r.mgs=r.gs/r.j});
   rows.sort((a,b)=>(a[tsort.k]-b[tsort.k])*tsort.d||b.dg-a.dg);
   return panel('Estatísticas por equipa','Taça Invernal + Taça da Linha',`<div class="ts-cards">${card('Melhor ataque',ba,f(ba.mgm)+' golos/jogo',ba.gm+' marcados')}${card('Melhor defesa',bd,f(bd.mgs)+' sofridos/jogo',bd.gs+' sofridos')}${(()=>{const r=rows.slice().sort((a,b)=>b.cs-a.cs)[0];return card('Mais jogos sem sofrer',r,r.cs+' jogos',r.j+' disputados')})()}</div>
-  <div class="scroll"><table class="tst"><thead><tr><th>Equipa</th>${cols.map(([k,l])=>`<th class="n sort${['e','d','mgs','yc','rc','cs'].includes(k)?' hm':''}" data-tsort="${k}">${l}${tsort.k===k?(tsort.d<0?' ↓':' ↑'):''}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr><td>${tl(r.team)}</td>${cols.map(([k])=>`<td class="n${['e','d','mgs','yc','rc','cs'].includes(k)?' hm':''}">${k==='gm'||k==='gs'?`<b>${r[k]}</b>`:k==='dg'?(r.dg>0?'+':'')+r.dg:k[0]==='m'&&k.length===3?f(r[k]):r[k]}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="note pb" style="margin:0">Contas feitas a partir de todos os jogos das duas taças. O jogo de 3.º/4.º lugar não entra, porque é decidido só por penáltis.</p>`,true);
+  <div class="scroll"><table class="tst"><thead><tr><th>Equipa</th>${cols.map(([k,l])=>`<th class="n sort${['e','d','mgs','yc','rc','cs'].includes(k)?' hm':''}" data-tsort="${k}">${l}${tsort.k===k?(tsort.d<0?' ↓':' ↑'):''}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr><td>${tl(r.team)}</td>${cols.map(([k])=>`<td class="n${['e','d','mgs','yc','rc','cs'].includes(k)?' hm':''}">${k==='gm'||k==='gs'?`<b>${r[k]}</b>`:k==='dg'?(r.dg>0?'+':'')+r.dg:k[0]==='m'&&k.length===3?f(r[k]):r[k]}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="note pb" style="margin:0">Contas feitas a partir de todos os jogos das duas taças. O jogo de 3.º/4.º lugar também conta.</p>`,true);
 }
 const dlg=document.getElementById('dlg'),dlgC=document.getElementById('dlg-c');
 const closeBtn='<button class="dlg-x" data-close aria-label="Fechar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
@@ -1169,6 +1169,102 @@ document.addEventListener('click',e=>{
 });
 addEventListener('hashchange',()=>show(location.hash.slice(1)));
 show(location.hash.slice(1));
+// ---- Dados da folha Google Sheets "ARC - Torneios (base de dados)" ----
+// O site abre logo com os dados guardados no ficheiro e depois troca-os pelos da folha.
+// A folha tem de estar partilhada como "Qualquer pessoa com o link: Leitor".
+const SHEET_ID='11yYEqb8C97Amu9q4VxlWKtyWGOKB9b_TOUZa-6PHF_Q';
+const SHEET_TABS=['Equipas','Jogadores','Inscrições','Torneios','Jogos','Eventos','Ranking','Prémios'];
+function parseCSV(t){const rows=[];let row=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];
+  if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+  else if(c==='"')q=true;else if(c===','){row.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=''}else f+=c}
+  if(f!==''||row.length){row.push(f);rows.push(row)}
+  const h=(rows.shift()||[]).map(s=>s.trim());
+  return rows.filter(r=>r.some(v=>v.trim()!=='')).map(r=>Object.fromEntries(h.map((k,i)=>[k,(r[i]||'').trim()])))}
+const sheetTab=n=>fetch(`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&headers=1&sheet=${encodeURIComponent(n)}&_=${Date.now()}`,{cache:'no-store'})
+  .then(r=>{if(!r.ok)throw new Error(n+': '+r.status);return r.text()}).then(t=>{if(/^\s*</.test(t))throw new Error(n+': sem acesso');return parseCSV(t)});
+const num=v=>{let s=String(v??'').replace(/[\s  ]/g,'');if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');const n=parseFloat(s);return isNaN(n)?0:n};
+const isoDate=v=>{const m=String(v||'').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(m)return `${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;const m2=String(v||'').match(/^\d{4}-\d{2}-\d{2}/);return m2?m2[0]:''};
+const refill=(arr,items)=>{arr.length=0;arr.push(...items)};
+const reset=(obj,src)=>{Object.keys(obj).forEach(k=>delete obj[k]);Object.assign(obj,src)};
+function applySheet(S){
+  const TEAM={};S.Equipas.forEach(r=>{if(r['Código'])TEAM[r['Código']]=r['Nome oficial']||r['Código']});
+  const tn=c=>TEAM[c]||c;
+  const TOUR={};S.Torneios.forEach(r=>{if(r['Código'])TOUR[r['Código']]=r});
+  const tName=c=>TOUR[c]?.Nome||c,tShort=c=>tName(c).replace(/\s+\d{4}$/,'');
+  const PL={};S.Jogadores.forEach(r=>{if(r['Código'])PL[r['Código']]=r});
+  Object.values(TEAM).forEach(t=>{if(!TEAMS_ORDER.includes(t))TEAMS_ORDER.push(t)});
+  // Jogos
+  const sfN={};
+  const ms=S.Jogos.filter(r=>r['ID jogo']&&r.Casa&&r.Fora&&r['Golos casa']!==''&&r['Golos fora']!=='').map(r=>{
+    const fase=r.Fase.toLowerCase(),fg=fase.startsWith('fase de grupos'),t=r.Torneio;let round;
+    if(fg)round=`${r.Jornada}.ª Jornada · Grupo ${r.Grupo}`;
+    else if(fase.startsWith('meia'))round=`Meia-Final ${sfN[t]=(sfN[t]||0)+1}`;
+    else if(fase.startsWith('3'))round='3.º / 4.º Lugar';
+    else round=r.Fase||'Final';
+    const pc=r['Penáltis casa'],pf=r['Penáltis fora'],v=r.Vencedor;
+    return {id:r['ID jogo'],tour:t,comp:tName(t),phase:fg?'FG':'FF',group:r.Grupo,round,home:tn(r.Casa),away:tn(r.Fora),hs:num(r['Golos casa']),as:num(r['Golos fora']),
+      pen:pc!==''&&pf!==''?`${num(pc)}–${num(pf)} g.p.`:'',winner:v===r.Casa?'home':v===r.Fora?'away':'draw',isFinal:fase==='final'||undefined,
+      stats:!/^n/i.test(r['Conta para estatísticas']||'Sim')};
+  });
+  const order=m=>m.phase==='FG'?0:m.round.startsWith('Meia')?1:m.round.startsWith('3')?2:3;
+  ms.sort((a,b)=>(a.comp<b.comp?1:a.comp>b.comp?-1:0)||order(a)-order(b));
+  refill(MATCHES,ms);
+  // Classificações dos grupos e campeões
+  Object.entries(COMPS).forEach(([k,c])=>{
+    const G={};MATCHES.filter(m=>m.comp===c.name&&m.phase==='FG').forEach(m=>{const g=G[m.group]=G[m.group]||{};
+      [[m.home,m.hs,m.as],[m.away,m.as,m.hs]].forEach(([t,f,a])=>{const r=g[t]=g[t]||{team:t,pts:0,j:0,v:0,e:0,d:0,gp:0,gc:0};r.j++;r.gp+=f;r.gc+=a;f>a?(r.v++,r.pts+=3):f<a?r.d++:(r.e++,r.pts++)})});
+    const st={};Object.keys(G).sort().forEach(g=>{st[g]=Object.values(G[g]).map(r=>({...r,sg:r.gp-r.gc,pct:Math.round(r.pts/(3*r.j)*100)}))
+      .sort((a,b)=>b.pts-a.pts||b.sg-a.sg||b.gp-a.gp||a.team.localeCompare(b.team)).map((r,i)=>({pos:i+1,...r}))});
+    if(Object.keys(st).length)reset(c.standings,st);
+    const fin=MATCHES.find(m=>m.comp===c.name&&m.isFinal);if(fin)c.champion=fin.winner==='away'?fin.away:fin.home;
+  });
+  // Estatísticas individuais (a partir dos eventos)
+  const off=new Set(MATCHES.filter(m=>!m.stats).map(m=>m.id));
+  const K={'golo':'goals','homem do jogo':'motm','cartão amarelo':'yc','cartão vermelho':'rc','assistência':'ast'};
+  const P=new Map();S.Eventos.forEach(r=>{const k=K[(r.Tipo||'').toLowerCase()];if(!k||!r.Jogador||(r.Jogo&&off.has(r.Jogo)))return;
+    const name=PL[r.Jogador]?.Nome||r.Nome||r.Jogador,team=tn(r.Equipa||PL[r.Jogador]?.Equipa),comp=tShort(r.Torneio),key=[r.Jogador,team,comp].join('|');
+    const o=P.get(key)||{name,team,comp,goals:0,motm:0,yc:0,rc:0,ast:0};o[k]+=num(r.Quantidade||1);P.set(key,o)});
+  refill(PLAYER_STATS,[...P.values()]);
+  // Ranking (o do Mateus, copiado da folha): usa a última edição
+  const eds=[...new Set(S.Ranking.map(r=>r['Edição do ranking']))],ed=eds[eds.length-1];
+  const rk=S.Ranking.filter(r=>r['Edição do ranking']===ed&&r.Equipa).map(r=>({pos:num(r['Posição']),team:tn(r.Equipa),pts:num(r['Pontuação']),games:num(r.Jogos)})).sort((a,b)=>a.pos-b.pos);
+  if(rk.length)refill(RANKING_ARC,rk);
+  // Prémios individuais
+  const aw={};S['Prémios'].forEach(r=>{const n=PL[r.Jogador]?.Nome||r.Nome;if(n&&r['Prémio'])(aw[n]=aw[n]||[]).push(`${r['Prémio']} · ${tName(r.Torneio)}`)});reset(AWARDS,aw);
+  // Equipas e plantéis
+  const ins={};S['Inscrições'].forEach(r=>{(ins[r.Jogador]=ins[r.Jogador]||[]).push({tour:r.Torneio,team:r.Equipa})});
+  const compKey={};Object.entries(COMPS).forEach(([k,c])=>{const code=Object.keys(TOUR).find(x=>TOUR[x].Nome===c.name);if(code)compKey[code]=k});
+  const TD={};
+  Object.entries(TEAM).forEach(([code,t])=>{
+    const people=S.Jogadores.filter(p=>p.Equipa===code||(ins[p['Código']]||[]).some(i=>i.team===code));
+    const athletes=people.filter(p=>/atleta/i.test(p['Função']||'Atleta')).map(p=>{const a={num:(p.Equipa===code&&p['Nº camisola'])||'—',name:p.Nome,pos:p['Posição']||'—',elig:p['Escalão']||'—'};
+      Object.keys(COMPS).forEach(k=>a[k]=false);(ins[p['Código']]||[]).forEach(i=>{if(i.team===code&&compKey[i.tour])a[compKey[i.tour]]=true});return a})
+      .sort((a,b)=>(isNaN(a.num)?1e9:+a.num)-(isNaN(b.num)?1e9:+b.num)||a.name.localeCompare(b.name,'pt'));
+    const staff=people.filter(p=>p.Equipa===code).flatMap(p=>(p['Função']||'').split('/').map(s=>s.trim()).filter(f=>f&&!/^atleta$/i.test(f)).map(role=>({name:p.Nome,role})));
+    const st={j:0,v:0,e:0,d:0,gm:0,gs:0};MATCHES.filter(countsAsGame).forEach(m=>[[m.home,m.hs,m.as],[m.away,m.as,m.hs]].forEach(([x,f,a])=>{if(x!==t)return;st.j++;st.gm+=f;st.gs+=a;f>a?st.v++:f<a?st.d++:st.e++}));
+    st.dg=st.gm-st.gs;st.pts=st.v*3+st.e;
+    const trophies=[];Object.values(COMPS).forEach(c=>{const ff=MATCHES.filter(m=>m.comp===c.name&&m.phase==='FF');
+      const f=ff.find(m=>m.isFinal),third=ff.find(m=>m.round.startsWith('3'));
+      const place=(m,a,b)=>{if(!m)return;const w=m.winner==='away'?m.away:m.home,l=w===m.home?m.away:m.home;if(w===t)trophies.push(`${a} ${c.name}`);if(l===t)trophies.push(`${b} ${c.name}`)};
+      place(f,'Campeão','Vice-Campeão');place(third,'3.º Lugar','4.º Lugar')});
+    const r=RANKING_ARC.find(x=>x.team===t);
+    TD[t]={rankingPos:r?`${r.pos}.º`:'',rankingPts:r?`${fmtPts(r.pts)} pts`:'',rankingGames:r?.games||0,trophies,stats:st,athletes,staff};
+  });
+  reset(TEAMS_DATA,TD);
+  // Calendário de torneios
+  TOURNAMENTS.forEach(t=>{const r=Object.values(TOUR).find(x=>x.Nome===t.name);if(!r)return;const d=isoDate(r.Data);if(d)t.date=d;
+    if(r['Pavilhão'])t.venue=r['Pavilhão'].replace(/^Pav\.\s*/,'Pavilhão ');if(r.Localidade)t.town=r.Localidade;
+    if(/termin|conclu/i.test(r.Estado||'')){t.status='Concluída';const c=Object.values(COMPS).find(c=>c.name===t.name);if(c)t.champ=c.champion}});
+}
+const dsrc=(txt)=>{const e=document.getElementById('datasrc');if(e)e.textContent=txt};
+function loadSheet(){
+  return Promise.all(SHEET_TABS.map(sheetTab)).then(rs=>{const S=Object.fromEntries(SHEET_TABS.map((n,i)=>[n,rs[i]]));
+    applySheet(S);const y=scrollY,v=location.hash.slice(1);renderAll();buildTicker();show(v);scrollTo(0,y);
+    dsrc('Dados lidos da folha da ARC às '+new Date().toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'})+'.');
+  }).catch(err=>{console.warn('Folha Google indisponível, a usar os dados guardados no site.',err);dsrc('Folha da ARC indisponível: a mostrar os dados guardados no site.')});
+}
+loadSheet();
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!dlg.open)loadSheet()});
 }
 </script>
 <script>if('serviceWorker' in navigator&&location.hostname==='chibs123.github.io'){addEventListener('load',()=>navigator.serviceWorker.register('/arc-futsal/sw.js',{scope:'/arc-futsal/'}).catch(()=>{}))}</script>
