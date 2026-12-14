@@ -453,6 +453,24 @@ button,a,[data-player],[data-team],[data-news],[data-go],select{touch-action:man
  .btn:active,.pill:active,.kpi:active,#tsheet .ts-g button:active{transform:scale(.97)}
 }
 @media (prefers-reduced-motion:reduce){.btn:active,.pill:active,.kpi:active,#tsheet .ts-g button:active{transform:none}}
+#hmini{display:none}
+@media(max-width:700px){
+ #hmini{display:flex;align-items:center;gap:8px;position:fixed;top:calc(8px + env(safe-area-inset-top));left:10px;right:10px;z-index:25;padding:6px 6px 6px 8px;border-radius:99px;
+  background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.03)),rgba(28,28,30,.45);backdrop-filter:blur(18px) saturate(190%);-webkit-backdrop-filter:blur(18px) saturate(190%);
+  border:1px solid rgba(255,255,255,.15);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 10px 28px rgba(0,0,0,.5);
+  transform:translateY(calc(-100% - 20px));opacity:0;pointer-events:none;transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .25s}
+ #hmini.on{transform:none;opacity:1;pointer-events:auto}
+ #hmini .hmn-top{display:flex;align-items:center;gap:8px;background:none;border:0;color:var(--ink);padding:0;min-height:36px;flex:none}
+ #hmini .hmn-logo{width:30px;height:30px;border-radius:50%;background:#fff;display:grid;place-items:center;overflow:hidden}#hmini .hmn-logo img{width:30px;height:30px;object-fit:cover}
+ #hmini b{font:800 17px "Barlow Condensed";white-space:nowrap}
+ #hmini .hdr-r{flex:0 1 auto!important;margin-left:auto!important;gap:6px;flex-wrap:nowrap}
+ #hmini .devbtn{padding:6px 8px!important;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12);min-height:34px}#hmini .devbtn span{display:none!important}
+ #hmini .escs{flex:0 1 auto!important;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12)}
+ #hmini .escs button{flex:0 0 auto!important;padding:5px 9px!important;font-size:12px!important}
+}
+@media(max-width:360px){#hmini b{display:none}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){#hmini{background:rgba(28,28,30,.94)}}
+@media (prefers-reduced-motion:reduce){#hmini{transition:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack-t td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -974,6 +992,7 @@ const crest=(t,c='dot')=>LOGOS[t]?`<span class="${c} logo" style="background:${L
 const TROPHY='<svg viewBox="0 0 24 24" width="55%" height="55%" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg>';
 const tlogo=k=>TLOGOS[k]?`<span class="tl-img" style="background:${TLOGOS[k][1]}"><img src="${TLOGOS[k][0]}" alt=""></span>`:`<span class="tl-img none">${TROPHY}</span>`;
 document.getElementById('arclogo').src=TLOGOS.arc[0];document.querySelector('.arcl').style.background=TLOGOS.arc[1];
+
 const tl=(t)=>`<button class="tl" data-team="${esc(t)}">${crest(t)}${esc(t)}</button>`;
 const panel=(title,tag,body,flush)=>`<div class="panel"><div class="ph"><h2>${title}</h2>${tag?`<span class="tag">${tag}</span>`:''}</div>${flush?body:`<div class="pb">${body}</div>`}</div>`;
 const match=(m)=>{const hw=m.winner==='home',aw=m.winner==='away';return `<div class="m${m.isFinal?' final':''}"><div class="meta"><span>${esc(m.round)}</span><span>${m.pen?esc(m.pen):m.phase}</span></div><div class="row ${hw?'w':aw?'l':''}">${tl(m.home)}<b>${m.hs}</b></div><div class="row ${aw?'w':hw?'l':''}">${tl(m.away)}<b>${m.as}</b></div></div>`};
@@ -1088,6 +1107,14 @@ function renderCal(){$('#v-jogos').innerHTML=`<div class="stack">${calPanel(TOUR
 }
 
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches,MQ=matchMedia('(max-width:700px)');
+// Telemóvel: cabeçalho compacto em vidro que aparece ao fazer scroll (modelo B escolhido pelo Chibs)
+{const hm=document.createElement('div');hm.id='hmini';hm.setAttribute('aria-hidden','true');
+ hm.innerHTML=`<button class="hmn-top" aria-label="Voltar ao topo" tabindex="-1"><span class="hmn-logo"><img src="${TLOGOS.arc[0]}" alt=""></span><b>ARC · Futsal</b></button>`+document.querySelector('.hdr-r').outerHTML;
+ hm.querySelectorAll('button').forEach(b=>b.tabIndex=-1);
+ document.body.append(hm);hm.querySelector('.hmn-top').onclick=()=>scrollTo({top:0,behavior:RM?'auto':'smooth'});
+ const hd=document.querySelector('header');let on=false,tk=0;
+ const upd=()=>{tk=0;const v=MQ.matches&&hd.getBoundingClientRect().bottom<0;if(v!==on){on=v;hm.classList.toggle('on',v);hm.setAttribute('aria-hidden',!v);hm.querySelectorAll('button').forEach(b=>b.tabIndex=v?0:-1)}};
+ addEventListener('scroll',()=>{if(!tk)tk=requestAnimationFrame(upd)},{passive:true});addEventListener('resize',upd);upd();}
 function stagger(root){let i=0;root.querySelectorAll('.panel,.kpi,.card,.hero,.pill,.bar,.tr-row').forEach(el=>{el.classList.add('rise');el.style.setProperty('--d',Math.min(i++,14)*45+'ms')});root.querySelectorAll('.fm').forEach((el,j)=>el.style.setProperty('--d',300+j*60+'ms'))}
 function countUp(root){if(RM)return;root.querySelectorAll('[data-n]').forEach(el=>{const to=parseFloat(el.dataset.n),f=el.dataset.f,t0=performance.now(),dur=900;
  const fmt=v=>f==='pts'?fmtPts(v):f==='signed'?(Math.round(v)>0?'+':'')+Math.round(v):String(Math.round(v));
@@ -1102,7 +1129,7 @@ function show(v){
   if(!VIEWS.some(x=>x[0]===v)&&!EXTRA.includes(v))v='noticias';const nb=document.getElementById('t-'+v);if(nb&&!MQ.matches)nb.parentElement.scrollLeft=nb.offsetLeft-40;
   VIEWS.forEach(([k])=>{$('#v-'+k).classList.toggle('on',k===v);document.getElementById('t-'+k).setAttribute('aria-selected',k===v)});document.getElementById('t-palmares')?.setAttribute('aria-selected',v==='palmares');document.getElementById('t-inscricao')?.setAttribute('aria-selected',v==='inscricao');document.getElementById('t-tacas')?.setAttribute('aria-selected',TACAS.includes(v));
   EXTRA.forEach(k=>$('#v-'+k).classList.toggle('on',k===v));document.querySelector('.devbtn').setAttribute('aria-pressed',v==='devocionais');document.querySelector('nav .ind').style.opacity=v==='devocionais'?0:1;document.body.classList.toggle('devo',EXTRA.includes(v));
-  document.querySelectorAll('header [data-esc]').forEach(b=>b.setAttribute('aria-pressed',!EXTRA.includes(v)&&b.dataset.esc===ESC));
+  document.querySelectorAll('header [data-esc],#hmini [data-esc]').forEach(b=>b.setAttribute('aria-pressed',!EXTRA.includes(v)&&b.dataset.esc===ESC));
   moveInd();countUp($('#v-'+v));if(v==='equipas')centerPill();
 }
 const ICO={"noticias": ["Início", "<path d=\"M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M8 9h5M8 13h5\"/>"], "invernal": ["Invernal", "<path d=\"M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9 4.5l3 2 3-2M9 19.5l3-2 3 2\"/>"], "linha": ["Linha", "<path d=\"M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8\"/>"], "equipas": ["Equipas", "<path d=\"M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z\"/>"], "ranking": ["Ranking", "<path d=\"M5 20V10M12 20V4M19 20v-7\"/>"], "jogos": ["Torneios", "<path d=\"M4 6h16v14H4zM4 10h16M9 3v5M15 3v5\"/>"], "inscricao": ["Inscrição", "<path d=\"M9 4h6v3H9zM9 5.5H6v15h12v-15h-3M9 12h6M9 16h4\"/>"], "palmares": ["Palmarés", "<circle cx=\"12\" cy=\"15\" r=\"6\"/><path d=\"M8.5 10.2 6 3h4l2 5 2-5h4l-2.5 7.2M12 12.5v5\"/>"]};
