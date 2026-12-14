@@ -1,6 +1,6 @@
 # Fotos dos jogadores
 
-Cada foto tem o nome do código do jogador na folha (separador Jogadores), em minúsculas ou maiúsculas exatamente como lá está, com extensão `.jpg`:
+Cada foto tem o nome do código do jogador na folha (separador Jogadores), com as maiúsculas iguais às da folha e extensão `.jpg`:
 
 - `PAR-07.jpg` → Gonçalo Silva (Parede FC)
 - `MET-03.jpg` → Gonçalo Madeira (Metamorfose)
