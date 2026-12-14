@@ -396,6 +396,14 @@ body.past .ticker{display:none}
 @media(max-width:700px){.fut-cups{grid-template-columns:repeat(3,minmax(0,1fr))}.fut-cd{grid-template-columns:repeat(4,minmax(0,1fr))}.tlogo.sil{width:64px;height:64px}}
 @media (prefers-reduced-motion:reduce){.view.on .fut-cup,.view.on .tlogo.sil .q{animation:none}}
 body.devo .ticker{display:none}
+.flinks{display:flex;flex-wrap:wrap;gap:6px 18px;margin-bottom:10px}.flinks button{all:unset;cursor:pointer;color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line)}.flinks button:hover{text-decoration-color:var(--acc)}
+.pal-t{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;padding:14px 16px;border-bottom:1px solid var(--row)}.pal-t:last-child{border-bottom:0}.pal-t .tlogo{width:52px;height:52px}
+.pal-t h3{margin:0 0 8px;font-size:20px}.pal-pod{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}.pal-pod>div{display:flex;align-items:center;gap:8px}.pal-pod small{color:var(--mut);font-size:12.5px;text-transform:uppercase;letter-spacing:.04em}
+.pal-aw{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.pal-s{padding:10px 16px;background:var(--field);border-bottom:1px solid var(--row);font:700 15px Barlow;color:var(--soft)}
+.medal{display:inline-grid;place-items:center;min-width:26px;height:22px;border-radius:6px;font-weight:700;font-size:13px;padding:0 6px;background:var(--field);border:1px solid var(--line)}.medal.g{color:#e9c46a;border-color:color-mix(in srgb,#e9c46a 45%,var(--line))}
+.about p{margin:0 0 10px;color:var(--soft);max-width:75ch}.about p:last-child{margin:0}.about ul{margin:0 0 10px;padding-left:20px;color:var(--soft)}.about li{margin:4px 0}.about .todo{color:var(--mut);font-style:italic}
+@media(max-width:600px){.pal-t{grid-template-columns:40px minmax(0,1fr);gap:12px;padding:14px}.pal-t .tlogo{width:40px;height:40px}.pal-t h3{font-size:18px}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack-t td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -419,9 +427,11 @@ body.devo .ticker{display:none}
   <section class="view" id="v-ranking"></section>
   <section class="view" id="v-jogos"></section>
   <section class="view" id="v-devocionais"></section>
+  <section class="view" id="v-palmares"></section>
+  <section class="view" id="v-sobre"></section>
 </main>
 <dialog id="dlg" aria-labelledby="dlg-t"><div class="dlg-in" id="dlg-c"></div></dialog>
-<footer><div class="wrap">ARC · Associação Reino de Cristo — Portal de futsal. Proposta de design 1 · Pavilhão. <span id="datasrc">A carregar os dados da folha da ARC…</span></div></footer>
+<footer><div class="wrap"><nav class="flinks" aria-label="Mais"><button data-go="palmares">Palmarés</button><button data-go="sobre">Sobre a ARC</button><button data-go="devocionais">Devocionais</button></nav>ARC · Associação Reino de Cristo — Portal de futsal. Proposta de design 1 · Pavilhão. <span id="datasrc">A carregar os dados da folha da ARC…</span></div></footer>
 <script>const RANKING_ARC = [
   { pos: 1, team: `Metamorfose`, pts: 1111.40, games: 11 },
   { pos: 2, team: `Arrifana/RM`, pts: 1045.51, games: 5 },
@@ -1022,7 +1032,7 @@ function calPanel(list,title){return panel(title,'Datas e locais',`<div class="t
  <div class="tr-meta"><span>${ICAL}<span>${t.date?`${t.tentative?'Prevista: ':''}${esc(fmtDate(t.date,{weekday:'short',day:'numeric',month:'short',year:'numeric'}))}`:'Data por definir'}</span></span>
  <span>${IPIN}<span>${t.venue||t.town?esc([t.venue||'Pavilhão por definir',t.town].filter(Boolean).join(' · ')):'Local por definir'}${t.venue?` · <a class="mlink" href="${mapUrl(t)}" target="_blank" rel="noopener">mapa</a>`:''}</span></span>
  ${t.champ?`<span>${ICUP}<span>Campeão: <b>${esc(t.champ)}</b></span></span>`:''}</div></div>${t.go?`<div class="tr-side"><button class="btn sm" data-go="${t.go}">Ver torneio</button></div>`:''}</div>`).join('')}</div>${list.some(t=>!t.date)?`<p class="note pb" style="margin:0">${list.filter(t=>!t.date).map(t=>esc(t.name)).join(', ')}: ainda sem data nem pavilhão.</p>`:''}`,true)}
-function renderCal(){$('#v-jogos').innerHTML=`<div class="stack">${calPanel(TOURNAMENTS.filter(t=>t.esc!=='Velha Guarda'),`Torneios de Seniores · época ${SL()}`)}${panel('Também na ARC','',`<p class="pb" style="margin:0;color:var(--soft)">As Taças Velha Guarda 1 e 2 são de Veteranos. <button class="btn sm" data-esc="vet">Ver Veteranos</button></p>`)}</div>`
+function renderCal(){$('#v-jogos').innerHTML=`<div class="stack">${calPanel(TOURNAMENTS.filter(t=>t.esc!=='Velha Guarda'),`Torneios de Seniores · época ${SL()}`)}${panel('Palmarés','',`<p class="pb" style="margin:0;color:var(--soft)">Campeões, pódios e prémios individuais de todas as épocas. <button class="btn sm" data-go="palmares">Ver palmarés</button></p>`)}${panel('Também na ARC','',`<p class="pb" style="margin:0;color:var(--soft)">As Taças Velha Guarda 1 e 2 são de Veteranos. <button class="btn sm" data-esc="vet">Ver Veteranos</button></p>`)}</div>`
 }
 
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches,MQ=matchMedia('(max-width:700px)');
@@ -1035,11 +1045,12 @@ function buildTicker(){const ts=topScorers(1)[0],r0=RANKING_ARC[0],loan=TRANSFER
  r0?`<span><em>Ranking ARC</em><b>1.º ${esc(r0.team)}</b> ${fmtPts(r0.pts)} pts</span>`:'',ts?`<span><em>Melhor marcador</em><b>${esc(ts.name)}</b> ${ts.goals} golos</span>`:'',loan?`<span><em>Mercado</em><b>${esc(loan.name)}</b> ${/empr/i.test(loan.type)?'emprestado ao':/sa[ií]da/i.test(loan.type)?'deixa o':'transferido para o'} ${esc(/sa[ií]da/i.test(loan.type)?loan.from:loan.to)}</span>`:''].join('');
 $('#tk').innerHTML=TK+TK.replace(/<span>/g,'<span aria-hidden="true">');}
 buildTicker();
+const EXTRA=['devocionais','palmares','sobre'];
 function show(v){
-  if(!VIEWS.some(x=>x[0]===v)&&v!=='devocionais')v='noticias';const nb=document.getElementById('t-'+v);if(nb&&!MQ.matches)nb.parentElement.scrollLeft=nb.offsetLeft-40;
+  if(!VIEWS.some(x=>x[0]===v)&&!EXTRA.includes(v))v='noticias';const nb=document.getElementById('t-'+v);if(nb&&!MQ.matches)nb.parentElement.scrollLeft=nb.offsetLeft-40;
   VIEWS.forEach(([k])=>{$('#v-'+k).classList.toggle('on',k===v);document.getElementById('t-'+k).setAttribute('aria-selected',k===v)});
-  $('#v-devocionais').classList.toggle('on',v==='devocionais');document.querySelector('.devbtn').setAttribute('aria-pressed',v==='devocionais');document.querySelector('nav .ind').style.opacity=v==='devocionais'?0:1;document.body.classList.toggle('devo',v==='devocionais');
-  document.querySelectorAll('header [data-esc]').forEach(b=>b.setAttribute('aria-pressed',v!=='devocionais'&&b.dataset.esc===ESC));
+  EXTRA.forEach(k=>$('#v-'+k).classList.toggle('on',k===v));document.querySelector('.devbtn').setAttribute('aria-pressed',v==='devocionais');document.querySelector('nav .ind').style.opacity=EXTRA.includes(v)?0:1;document.body.classList.toggle('devo',EXTRA.includes(v));
+  document.querySelectorAll('header [data-esc]').forEach(b=>b.setAttribute('aria-pressed',!EXTRA.includes(v)&&b.dataset.esc===ESC));
   moveInd();countUp($('#v-'+v));if(v==='equipas')centerPill();
 }
 const ICO={"noticias": ["Início", "<path d=\"M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M8 9h5M8 13h5\"/>"], "invernal": ["Invernal", "<path d=\"M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9 4.5l3 2 3-2M9 19.5l3-2 3 2\"/>"], "linha": ["Linha", "<path d=\"M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8\"/>"], "equipas": ["Equipas", "<path d=\"M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z\"/>"], "ranking": ["Ranking", "<path d=\"M5 20V10M12 20V4M19 20v-7\"/>"], "jogos": ["Torneios", "<path d=\"M4 6h16v14H4zM4 10h16M9 3v5M15 3v5\"/>"]};
@@ -1048,6 +1059,20 @@ function buildNav(){$('#nav').innerHTML=VIEWS.map(([k,l])=>`<button role="tab" i
 
 // Prémios individuais: o Chibs vai enviar. Formato: 'Nome do jogador': ['Melhor marcador · Taça Invernal 2026', ...]
 const AWARDS={};
+// Prémios individuais por torneio (folha Prémios): {tour, prize, name, team}
+const PRIZES=[];
+// Página "Sobre a ARC" (folha Sobre: uma linha por parágrafo). Texto começado por "- " vira lista.
+const ABOUT=[
+ {sec:'Quem somos',text:'ARC · Associação Reino de Cristo.'},
+ {sec:'Quem somos',text:'Organiza torneios de futsal ao longo da época: Taça da Linha, Taça Invernal, Taças Velha Guarda, Taça Oeste, Taça à Ribatejo e Supertaça.'},
+ {sec:'Quem somos',text:'A completar informação...'},
+ {sec:'Regulamento dos torneios',text:'- Fase de grupos: vitória 3 pontos, empate 1 ponto, derrota 0. Os dois primeiros de cada grupo passam às meias-finais.'},
+ {sec:'Regulamento dos torneios',text:'- Fase final: meias-finais, jogo de 3.º/4.º lugar e final. O jogo de 3.º/4.º lugar é decidido só por penáltis, mas conta como jogo para o ranking e para as estatísticas.'},
+ {sec:'Regulamento dos torneios',text:'- Melhores marcadores: em caso de empate em golos, fica à frente quem jogou menos jogos.'},
+ {sec:'Regulamento dos torneios',text:'- Ranking ARC: pontuação calculada pela organização depois de cada torneio.'},
+ {sec:'Regulamento dos torneios',text:'- Empréstimos de jogadores precisam da aprovação da equipa de origem e da ARC.'},
+ {sec:'Regulamento dos torneios',text:'A completar informação...'},
+ {sec:'Inscrever uma equipa',text:'A completar informação...'}];
 // Nome do jogador -> código (vem da folha Jogadores); usado para as fotos.
 const PCODE={};
 const GO_LABEL={invernal:'Ver Taça Invernal',linha:'Ver Taça da Linha',jogos:'Ver torneios',ranking:'Ver ranking e estatísticas',equipas:'Ver equipas'};
@@ -1174,7 +1199,7 @@ function renderVet(){
 function setSeasonUI(){const sel=$('#season');sel.innerHTML=SEASONS.map(x=>`<option value="${x.id}"${x.id===SEASON?' selected':''}>${x.label}${x.current?'':x.future?' · em breve':' · arquivo'}</option>`).join('');document.body.classList.toggle('past',!isCur())}
 function renderAll(){setSeasonUI();document.body.classList.toggle('vet',ESC==='vet');document.querySelectorAll('[data-esc]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.esc===ESC));
   if(SEASONS.find(x=>x.id===SEASON).future)renderFuture();else if(!isCur())renderArchive();else if(ESC==='vet')renderVet();else{renderNews();renderComp('invernal');renderComp('linha');renderTeams();renderRanking();renderCal()}
-  renderDevos();buildNav();VIEWS.forEach(([k])=>stagger($('#v-'+k)));stagger($('#v-devocionais'));tickCd();}
+  renderDevos();renderPalmares();renderSobre();buildNav();VIEWS.forEach(([k])=>stagger($('#v-'+k)));EXTRA.forEach(k=>stagger($('#v-'+k)));tickCd();}
 // ---- Devocionais (1 por semana). Exemplos: substituir quando houver textos reais. ----
 const DEVOS=[
  {date:'2026-12-07',title:'Correr para ganhar',ref:'1 Coríntios 9:24',verse:'Não sabeis vós que os que correm no estádio, todos, na verdade, correm, mas um só leva o prémio? Correi de tal maneira que o alcanceis.',author:'Autor por definir',body:'Texto de exemplo. Aqui entra a reflexão da semana: o que este versículo diz sobre a forma como treinamos, jogamos e vivemos a fé dentro e fora do campo.',example:true},
@@ -1183,6 +1208,37 @@ const DEVOS=[
 const exB=d=>d.example?'<span class="badge loan">Exemplo</span>':'';
 function devoAside(){const d=DEVOS[0];if(!d)return '';
   return `<section class="panel devo rise"><div class="pb"><div class="nx-top"><span class="kick"><i></i>Devocional da semana</span>${exB(d)}</div><h3>${esc(d.title)}</h3><blockquote>“${esc(d.verse)}”<cite>${esc(d.ref)}</cite></blockquote><div class="devo-f"><span class="tag">${esc(fmtDate(d.date,{day:'numeric',month:'long'}))} · ${esc(d.author)}</span><button class="btn sm" data-devo="0">Ler</button></div><button class="btn devo-all" data-go="devocionais">Todos os devocionais</button></div></section>`}
+// ---- Palmarés: cresce sozinho com as finais (Jogos) e os Prémios da folha ----
+const seasonOf=d=>{if(!d)return '';const y=+d.slice(0,4),m=+d.slice(5,7);return m>=8?`${y}/${String(y+1).slice(2)}`:`${y-1}/${String(y).slice(2)}`};
+function palmares(){
+  const comps=[...new Set(MATCHES.map(m=>m.comp))].map(c=>{const ff=MATCHES.filter(m=>m.comp===c&&m.phase==='FF');const f=ff.find(m=>m.isFinal),th=ff.find(m=>m.round.startsWith('3'));if(!f)return null;
+    const wl=m=>{if(!m)return [];const w=m.winner==='away'?m.away:m.home;return [w,w===m.home?m.away:m.home]};const [ch,vi]=wl(f),[t3,t4]=wl(th);
+    const T=TOURNAMENTS.find(t=>t.name===c)||{};const date=T.date||(c.match(/\d{4}/)||[''])[0]+'-12-31';
+    return {name:c,logo:T.logo,go:T.go,date,season:seasonOf(date),ch,vi,t3,t4,final:f,prizes:PRIZES.filter(p=>p.tour===c)}}).filter(Boolean).sort((a,b)=>b.date.localeCompare(a.date));
+  const team={},pl={};
+  comps.forEach(c=>{[['ch','t'],['vi','v'],['t3','b']].forEach(([k,f])=>{const t=c[k];if(!t)return;const o=team[t]=team[t]||{team:t,t:0,v:0,b:0,list:[]};o[f]++;o.list.push(c)})});
+  PRIZES.forEach(p=>{const o=pl[p.name]=pl[p.name]||{name:p.name,team:p.team,list:[]};o.list.push(p)});
+  return {comps,teams:Object.values(team).sort((a,b)=>b.t-a.t||b.v-a.v||b.b-a.b||a.team.localeCompare(b.team)),players:Object.values(pl).sort((a,b)=>b.list.length-a.list.length||a.name.localeCompare(b.name,'pt'))};
+}
+function renderPalmares(){
+  const P=palmares(),seasons=[...new Set(P.comps.map(c=>c.season))];
+  const pod=(lab,t,cls)=>t?`<div><small>${lab}</small>${tl(t)}</div>`:'';
+  $('#v-palmares').innerHTML=`<div class="stack"><div class="panel chead rise"><div class="tlogo big"><span class="tl-img none">${TROPHY}</span></div><div class="ch-main"><span class="tag">ARC · Todas as épocas</span><h2>Palmarés</h2><div class="ch-meta"><span class="tag">${P.comps.length} ${P.comps.length===1?'torneio concluído':'torneios concluídos'} · campeões, pódios e prémios individuais</span></div></div></div>
+  ${panel('Campeões por época','Mais recentes primeiro',P.comps.length?seasons.map(se=>`<div class="pal-s">Época ${esc(se)}</div>${P.comps.filter(c=>c.season===se).map(c=>`<div class="pal-t"><div class="tlogo">${tlogo(c.logo)}</div><div><h3>${c.go?`<button class="plink" data-go="${c.go}"><b>${esc(c.name)}</b></button>`:esc(c.name)}</h3>
+   <div class="pal-pod">${pod('Campeão',c.ch)}${pod('Finalista',c.vi)}${pod('3.º lugar',c.t3)}</div>
+   ${c.prizes.length?`<div class="pal-aw">${c.prizes.map(p=>`<span class="badge ok">${esc(p.prize)}: ${pb(p.name,esc(p.name))}</span>`).join('')}</div>`:''}</div></div>`).join('')}`).join(''):'<p class="pb" style="margin:0;color:var(--mut)">Ainda sem torneios concluídos.</p>',true)}
+  <div class="two">
+  ${panel('Por equipa','Títulos, finais e pódios',`<div class="scroll"><table><thead><tr><th>Equipa</th><th class="n" title="Campeão">🏆</th><th class="n" title="Finalista">2.º</th><th class="n" title="3.º lugar">3.º</th></tr></thead><tbody>${P.teams.map(r=>`<tr><td>${tl(r.team)}</td><td class="n"><span class="medal${r.t?' g':''}">${r.t}</span></td><td class="n">${r.v}</td><td class="n">${r.b}</td></tr>`).join('')||'<tr><td colspan="4" style="color:var(--mut)">Sem dados.</td></tr>'}</tbody></table></div>`,true)}
+  ${panel('Por jogador','Prémios individuais',P.players.length?`<div class="scroll"><table><thead><tr><th>Jogador</th><th class="n">Prémios</th></tr></thead><tbody>${P.players.map(r=>`<tr><td><span class="pcell">${avatar(r.name,r.team)}<span>${pb(r.name,`<b>${esc(r.name)}</b>`)}<span class="tag" style="display:block">${r.list.map(p=>esc(p.prize)+' · '+esc(p.tour)).join('<br>')}</span></span></span></td><td class="n"><span class="medal g">${r.list.length}</span></td></tr>`).join('')}</tbody></table></div>`:'<p class="pb" style="margin:0;color:var(--mut)">Ainda sem prémios individuais registados.</p>',true)}
+  </div></div>`;
+}
+function renderSobre(){
+  const secs=[...new Set(ABOUT.map(a=>a.sec))];
+  const body=sec=>{let h='',ul=[];const flush=()=>{if(ul.length)h+=`<ul>${ul.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;ul=[]};
+    ABOUT.filter(a=>a.sec===sec).forEach(a=>{const t=a.text.trim();if(t.startsWith('- '))ul.push(t.slice(2));else{flush();h+=`<p${/^a completar/i.test(t)?' class="todo"':''}>${esc(t)}</p>`}});flush();return `<div class="about">${h}</div>`};
+  $('#v-sobre').innerHTML=`<div class="stack"><div class="panel chead rise"><div class="tlogo big"><span class="tl-img" style="background:${TLOGOS.arc[1]}"><img src="${TLOGOS.arc[0]}" alt=""></span></div><div class="ch-main"><span class="tag">Associação Reino de Cristo</span><h2>Sobre a ARC</h2><div class="ch-meta"><span class="tag">Quem somos, regulamento e inscrições</span></div></div></div>
+  ${secs.map(s=>panel(esc(s),'',body(s))).join('')}</div>`;
+}
 function renderDevos(){
   $('#v-devocionais').innerHTML=`<div class="stack"><div class="panel chead devo-h rise"><div class="tlogo big"><span class="tl-img" style="background:${TLOGOS.arc[1]}"><img src="${TLOGOS.arc[0]}" alt=""></span></div><div class="ch-main"><span class="tag">ARC · Associação Reino de Cristo</span><h2>Devocionais</h2><div class="ch-meta"><span class="tag">Uma palavra por semana, para Seniores e Veteranos.</span></div></div></div>
   <div class="devo-list">${DEVOS.map((d,i)=>`<article class="card devo-c${i===0?' first':''}"><div class="nx-top"><span class="kick"><i></i>${i===0?'Esta semana':esc(fmtDate(d.date,{day:'numeric',month:'long'}))}</span>${exB(d)}</div><h3>${esc(d.title)}</h3><blockquote>“${esc(d.verse)}”<cite>${esc(d.ref)}</cite></blockquote><div class="devo-f"><span class="tag">${esc(d.author)}</span><button class="btn sm" data-devo="${i}">Ler devocional</button></div></article>`).join('')}</div>
@@ -1212,7 +1268,7 @@ show(location.hash.slice(1));
 // O site abre logo com os dados guardados no ficheiro e depois troca-os pelos da folha.
 // A folha tem de estar partilhada como "Qualquer pessoa com o link: Leitor".
 const SHEET_ID='11yYEqb8C97Amu9q4VxlWKtyWGOKB9b_TOUZa-6PHF_Q';
-const SHEET_TABS=['Equipas','Jogadores','Inscrições','Torneios','Jogos','Eventos','Ranking','Prémios','Notícias','Mercado','Devocionais'];
+const SHEET_TABS=['Equipas','Jogadores','Inscrições','Torneios','Jogos','Eventos','Ranking','Prémios','Notícias','Mercado','Devocionais','Sobre'];
 function parseCSV(t){const rows=[];let row=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];
   if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
   else if(c==='"')q=true;else if(c===','){row.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=''}else f+=c}
@@ -1287,6 +1343,8 @@ function applySheet(S){
   if(rk.length)refill(RANKING_ARC,rk);
   reset(PCODE,Object.fromEntries(S.Jogadores.filter(r=>r.Nome&&r['Código']).map(r=>[r.Nome,r['Código']])));
   // Prémios individuais
+  refill(PRIZES,S['Prémios'].filter(r=>r['Prémio']&&(r.Jogador||r.Nome)).map(r=>({tour:tName(r.Torneio),prize:r['Prémio'],name:PL[r.Jogador]?.Nome||r.Nome,team:tn(r.Equipa||PL[r.Jogador]?.Equipa||'')})));
+  if(S.Sobre)refill(ABOUT,S.Sobre.filter(r=>r['Secção']&&r.Texto).map(r=>({sec:r['Secção'],text:r.Texto})));
   const aw={};S['Prémios'].forEach(r=>{const n=PL[r.Jogador]?.Nome||r.Nome;if(n&&r['Prémio'])(aw[n]=aw[n]||[]).push(`${r['Prémio']} · ${tName(r.Torneio)}`)});reset(AWARDS,aw);
   // Equipas e plantéis
   const ins={};S['Inscrições'].forEach(r=>{(ins[r.Jogador]=ins[r.Jogador]||[]).push({tour:r.Torneio,team:r.Equipa})});
