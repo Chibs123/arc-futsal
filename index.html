@@ -294,8 +294,7 @@ nav svg,nav .sh{display:none}
 
 /* fichas (jogador, notícia) */
 .plink{all:unset;cursor:pointer;display:inline;border-radius:4px}.plink b{transition:color .15s}
-.plink:hover b{color:var(--acc)}.plink:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-dialog#dlg{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:0;width:min(680px,calc(100vw - 24px));max-height:calc(100dvh - 40px);box-shadow:0 30px 80px #000a}
+.plink:hover b{color:var(--acc)}.plinkdialog#dlg{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:0;width:min(680px,calc(100vw - 24px));max-height:calc(100dvh - 40px);box-shadow:0 30px 80px #000a}
 dialog#dlg::backdrop{background:#000b;backdrop-filter:blur(3px)}
 dialog#dlg[open]{animation:dlgin .28s cubic-bezier(.2,.9,.3,1.15)}@keyframes dlgin{from{opacity:0;transform:translateY(18px) scale(.97)}}
 .dlg-in{position:relative;padding:24px;overflow:auto;max-height:calc(100dvh - 42px)}
@@ -440,6 +439,20 @@ body.devo .ticker{display:none}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){@media(max-width:700px){nav,#tsheet .ts-box{background:rgba(28,28,30,.94)}}}
 @media (prefers-reduced-motion:reduce){nav button{transition:none}}
 @media(max-width:360px){nav{max-width:calc(100vw - 16px);gap:0}nav button{min-width:44px;padding:0 8px}nav button[aria-selected=true]{padding:0 12px}nav button[aria-selected=true] .sh{display:none}}
+/* Toque no telemóvel: sem realce azul do browser; feedback discreto nas cores do site */
+html{-webkit-tap-highlight-color:transparent}
+*{-webkit-tap-highlight-color:transparent}
+:root{accent-color:var(--acc)}
+::selection{background:var(--acc);color:var(--onacc)}
+:focus:not(:focus-visible){outline:none}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button,a,[data-player],[data-team],[data-news],[data-go],select{touch-action:manipulation}button{-webkit-user-select:none;user-select:none}
+@media (hover:none){
+ button,a,.card,.kpi,.pill,[data-player],[data-team]{transition:filter .12s,transform .12s}
+ button:active,a:active,[data-player]:active,[data-team]:active,.kpi:active,.card:active{filter:brightness(.8)}
+ .btn:active,.pill:active,.kpi:active,#tsheet .ts-g button:active{transform:scale(.97)}
+}
+@media (prefers-reduced-motion:reduce){.btn:active,.pill:active,.kpi:active,#tsheet .ts-g button:active{transform:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack-t td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
