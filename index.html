@@ -232,6 +232,7 @@ nav svg,nav .sh{display:none}
 @media(max-width:700px){
  header{position:static}
  .brand{padding:10px 0 8px;gap:10px}.crest{width:38px;height:38px;font-size:15px;border-radius:9px}.brand h1{font-size:22px}.brand p{font-size:13px}
+ #t-palmares{display:none}
  nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:color-mix(in srgb,var(--hdr) 94%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line);gap:0;padding:4px 2px calc(4px + env(safe-area-inset-bottom));overflow:visible}
  nav button{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0 4px;font:600 12px Barlow;min-height:52px;border:0}
  nav svg{display:block;width:22px;height:22px;transition:transform .25s cubic-bezier(.3,1.5,.5,1)}
@@ -1050,13 +1051,13 @@ buildTicker();
 const EXTRA=['devocionais','palmares','sobre'];
 function show(v){
   if(!VIEWS.some(x=>x[0]===v)&&!EXTRA.includes(v))v='noticias';const nb=document.getElementById('t-'+v);if(nb&&!MQ.matches)nb.parentElement.scrollLeft=nb.offsetLeft-40;
-  VIEWS.forEach(([k])=>{$('#v-'+k).classList.toggle('on',k===v);document.getElementById('t-'+k).setAttribute('aria-selected',k===v)});
-  EXTRA.forEach(k=>$('#v-'+k).classList.toggle('on',k===v));document.querySelector('.devbtn').setAttribute('aria-pressed',v==='devocionais');document.querySelector('nav .ind').style.opacity=EXTRA.includes(v)?0:1;document.body.classList.toggle('devo',EXTRA.includes(v));
+  VIEWS.forEach(([k])=>{$('#v-'+k).classList.toggle('on',k===v);document.getElementById('t-'+k).setAttribute('aria-selected',k===v)});document.getElementById('t-palmares')?.setAttribute('aria-selected',v==='palmares');
+  EXTRA.forEach(k=>$('#v-'+k).classList.toggle('on',k===v));document.querySelector('.devbtn').setAttribute('aria-pressed',v==='devocionais');document.querySelector('nav .ind').style.opacity=EXTRA.includes(v)&&v!=='palmares'?0:1;document.body.classList.toggle('devo',EXTRA.includes(v));
   document.querySelectorAll('header [data-esc]').forEach(b=>b.setAttribute('aria-pressed',!EXTRA.includes(v)&&b.dataset.esc===ESC));
   moveInd();countUp($('#v-'+v));if(v==='equipas')centerPill();
 }
-const ICO={"noticias": ["Início", "<path d=\"M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M8 9h5M8 13h5\"/>"], "invernal": ["Invernal", "<path d=\"M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9 4.5l3 2 3-2M9 19.5l3-2 3 2\"/>"], "linha": ["Linha", "<path d=\"M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8\"/>"], "equipas": ["Equipas", "<path d=\"M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z\"/>"], "ranking": ["Ranking", "<path d=\"M5 20V10M12 20V4M19 20v-7\"/>"], "jogos": ["Torneios", "<path d=\"M4 6h16v14H4zM4 10h16M9 3v5M15 3v5\"/>"]};
-function buildNav(){$('#nav').innerHTML=VIEWS.map(([k,l])=>`<button role="tab" id="t-${k}" data-go="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k][1]}</svg><span class="lg">${navL(k,l)}</span><span class="sh">${navS(k)}</span></button>`).join('')+'<span class="ind" aria-hidden="true"></span>';}
+const ICO={"noticias": ["Início", "<path d=\"M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M8 9h5M8 13h5\"/>"], "invernal": ["Invernal", "<path d=\"M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9 4.5l3 2 3-2M9 19.5l3-2 3 2\"/>"], "linha": ["Linha", "<path d=\"M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8\"/>"], "equipas": ["Equipas", "<path d=\"M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z\"/>"], "ranking": ["Ranking", "<path d=\"M5 20V10M12 20V4M19 20v-7\"/>"], "jogos": ["Torneios", "<path d=\"M4 6h16v14H4zM4 10h16M9 3v5M15 3v5\"/>"], "palmares": ["Palmarés", "<path d=\"M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3\"/>"]};
+function buildNav(){$('#nav').innerHTML=[...VIEWS,['palmares','Palmarés']].map(([k,l])=>`<button role="tab" id="t-${k}" data-go="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k][1]}</svg><span class="lg">${navL(k,l)}</span><span class="sh">${navS(k)}</span></button>`).join('')+'<span class="ind" aria-hidden="true"></span>';}
 
 
 // Prémios individuais: o Chibs vai enviar. Formato: 'Nome do jogador': ['Melhor marcador · Taça Invernal 2026', ...]
