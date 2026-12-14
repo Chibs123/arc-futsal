@@ -1181,7 +1181,7 @@ function parseCSV(t){const rows=[];let row=[],f='',q=false;for(let i=0;i<t.lengt
   const h=(rows.shift()||[]).map(s=>s.trim());
   return rows.filter(r=>r.some(v=>v.trim()!=='')).map(r=>Object.fromEntries(h.map((k,i)=>[k,(r[i]||'').trim()])))}
 const sheetTab=n=>fetch(`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&headers=1&sheet=${encodeURIComponent(n)}&_=${Date.now()}`,{cache:'no-store'})
-  .then(r=>{if(!r.ok)throw new Error(n+': '+r.status);return r.text()}).then(t=>{if(/^\s*</.test(t))throw new Error(n+': sem acesso');return parseCSV(t)});
+  .then(r=>{if(!r.ok)throw new Error(n+': '+r.status);return r.text()}).then(t=>{if(/^\s*</.test(t))throw new Error(n+': sem acesso');return t});
 const num=v=>{let s=String(v??'').replace(/[\s  ]/g,'');if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');const n=parseFloat(s);return isNaN(n)?0:n};
 const isoDate=v=>{const m=String(v||'').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(m)return `${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;const m2=String(v||'').match(/^\d{4}-\d{2}-\d{2}/);return m2?m2[0]:''};
 const refill=(arr,items)=>{arr.length=0;arr.push(...items)};
@@ -1257,14 +1257,23 @@ function applySheet(S){
     if(/termin|conclu/i.test(r.Estado||'')){t.status='Concluída';const c=Object.values(COMPS).find(c=>c.name===t.name);if(c)t.champ=c.champion}});
 }
 const dsrc=(txt)=>{const e=document.getElementById('datasrc');if(e)e.textContent=txt};
+// Volta a ler a folha ao abrir a página, ao mudar de separador, ao abrir uma ficha/notícia/equipa e ao regressar à página.
+// No máximo uma leitura a cada 10 s; só redesenha se os dados mudaram (sem piscar quando está tudo igual).
+let sheetRaw='',sheetAt=0,sheetBusy=false,reopen=null;
+const stamp=()=>dsrc('Dados lidos da folha da ARC às '+new Date().toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'})+'.');
 function loadSheet(){
-  return Promise.all(SHEET_TABS.map(sheetTab)).then(rs=>{const S=Object.fromEntries(SHEET_TABS.map((n,i)=>[n,rs[i]]));
-    applySheet(S);const y=scrollY,v=location.hash.slice(1);renderAll();buildTicker();show(v);scrollTo(0,y);
-    dsrc('Dados lidos da folha da ARC às '+new Date().toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'})+'.');
-  }).catch(err=>{console.warn('Folha Google indisponível, a usar os dados guardados no site.',err);dsrc('Folha da ARC indisponível: a mostrar os dados guardados no site.')});
+  if(sheetBusy||Date.now()-sheetAt<10000)return;sheetBusy=true;sheetAt=Date.now();
+  return Promise.all(SHEET_TABS.map(sheetTab)).then(rs=>{const raw=rs.join('\u0001');stamp();if(raw===sheetRaw)return;sheetRaw=raw;
+    applySheet(Object.fromEntries(SHEET_TABS.map((n,i)=>[n,parseCSV(rs[i])])));
+    const y=scrollY,v=location.hash.slice(1);renderAll();buildTicker();show(v);scrollTo(0,y);if(dlg.open&&reopen)reopen();
+  }).catch(err=>{console.warn('Folha Google indisponível, a usar os dados guardados no site.',err);if(!sheetRaw)dsrc('Folha da ARC indisponível: a mostrar os dados guardados no site.')})
+  .finally(()=>{sheetBusy=false});
 }
 loadSheet();
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!dlg.open)loadSheet()});
+document.addEventListener('click',e=>{const el=e.target.closest('[data-player],[data-news],[data-devo],[data-team],[data-go],[data-esc],[data-season]');if(!el)return;
+  const d=el.dataset;reopen=d.player!=null?()=>openPlayer(d.player):d.news!=null?()=>openNews(+d.news):d.devo!=null?()=>openDevo(+d.devo):null;loadSheet()},true);
+addEventListener('hashchange',loadSheet);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')loadSheet()});
 }
 </script>
 <script>if('serviceWorker' in navigator&&location.hostname==='chibs123.github.io'){addEventListener('load',()=>navigator.serviceWorker.register('/arc-futsal/sw.js',{scope:'/arc-futsal/'}).catch(()=>{}))}</script>
