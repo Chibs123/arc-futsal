@@ -287,7 +287,7 @@ dialog#dlg[open]{animation:dlgin .28s cubic-bezier(.2,.9,.3,1.15)}@keyframes dlg
 .dlg-body{color:var(--soft);font-size:17px;line-height:1.55}.dlg-body ul{padding-left:20px}.dlg-body li{margin:4px 0}
 .board.sm{margin:10px 0;padding:12px}.board.sm .digits{font-size:44px}
 .dlg-empty{color:var(--mut);margin:0;padding:12px;border:1px dashed var(--line);border-radius:10px}
-.pav{position:relative;display:inline-grid;place-items:end center;width:34px;height:34px;border-radius:50%;overflow:hidden;flex:none;vertical-align:middle;background:color-mix(in srgb,var(--c) 35%,var(--panel));color:color-mix(in srgb,var(--c) 45%,#fff)}
+.pav{position:relative;display:inline-grid;place-items:end center;width:34px;height:34px;border-radius:50%;overflow:hidden;flex:none;vertical-align:middle;background:#3a3d42;color:#8b9097}
 .pav svg{width:86%;height:86%}.pav img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
 .pav.big{width:96px;height:96px;border-radius:18px}
 .pcell{display:flex;align-items:center;gap:10px}.pcell>span{min-width:0}
@@ -914,10 +914,10 @@ const match=(m)=>{const hw=m.winner==='home',aw=m.winner==='away';return `<div c
 const standings=(g,rows)=>panel(`Grupo ${g}`,'Top 2 apuram',`<div class="scroll"><table><thead><tr><th>#</th><th>Equipa</th><th class="n">P</th><th class="n">J</th><th class="n">V</th><th class="n">E</th><th class="n">D</th><th class="n hm">GM</th><th class="n hm">GS</th><th class="n">DG</th></tr></thead><tbody>${rows.map(r=>`<tr class="${r.pos<=2?'q':''}"><td class="pos">${r.pos}</td><td>${tl(r.team)}</td><td class="n"><b>${r.pts}</b></td><td class="n">${r.j}</td><td class="n">${r.v}</td><td class="n">${r.e}</td><td class="n">${r.d}</td><td class="n hm">${r.gp}</td><td class="n hm">${r.gc}</td><td class="n">${r.sg>0?'+':''}${r.sg}</td></tr>`).join('')}</tbody></table></div>`,true);
 const bracket=(k)=>{const ff=matchesOf(k,'FF');const sf=ff.filter(m=>m.round.startsWith('Meia'));const fin=ff.find(m=>m.isFinal);const third=ff.find(m=>m.round.startsWith('3'));return `<div class="bracket"><div class="col"><h4>Meias-finais</h4>${sf.map(match).join('')}</div><div class="col"><h4>Final</h4>${match(fin)}</div><div class="col"><h4>3.º / 4.º lugar</h4>${match(third)}</div></div>`};
 const pb=(n,inner)=>`<button class="plink" data-player="${esc(n)}">${inner||esc(n)}</button>`;
-// Foto do jogador: fotos/CÓDIGO.jpg no site (ex.: fotos/PAR-07.jpg). Sem ficheiro, fica a silhueta com a cor da equipa.
+// Foto do jogador: fotos/CÓDIGO.jpg no site (ex.: fotos/PAR-07.jpg). Sem ficheiro, fica a silhueta cinzenta.
 const NOPHOTO=new Set();
 const PSIL='<svg viewBox="0 0 40 40" fill="currentColor" aria-hidden="true"><circle cx="20" cy="15" r="8"/><path d="M4 40c0-9 7-15 16-15s16 6 16 15z"/></svg>';
-const avatar=(name,team,cls='')=>{const code=PCODE[name];return `<span class="pav ${cls}" style="--c:${crestColor(team)}">${PSIL}${code&&!NOPHOTO.has(code)?`<img src="fotos/${esc(code)}.jpg" alt="" loading="lazy" onload="this.style.opacity=1" onerror="NOPHOTO.add('${esc(code)}');this.remove()">`:''}</span>`};
+const avatar=(name,team,cls='')=>{const code=PCODE[name];return `<span class="pav ${cls}">${PSIL}${code&&!NOPHOTO.has(code)?`<img src="fotos/${esc(code)}.jpg" alt="" loading="lazy" onload="this.style.opacity=1" onerror="NOPHOTO.add('${esc(code)}');this.remove()">`:''}</span>`};
 window.NOPHOTO=NOPHOTO;
 const pc=(p)=>`<td><span class="pcell">${avatar(p.name,p.team)}<span>${pb(p.name,`<b>${esc(p.name)}</b>`)}<span class="pteam">${esc(p.team)}</span></span></span></td><td class="hm">${tl(p.team)}</td>`;
 const moreBtn=(n,lim)=>n>lim?`<div class="pb" style="padding-top:0"><button class="btn" data-expand>Ver todos (${n})</button></div>`:'';
