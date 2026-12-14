@@ -229,6 +229,7 @@ tbody tr{transition:background-color .15s}tbody tr:hover{background:color-mix(in
 .lim:not(.all) .xr{display:none}
 nav svg,nav .sh{display:none}
 @media (hover:none){.kpi:hover,.card:hover,.m:hover,.pill:hover,.btn:hover{transform:none;box-shadow:none}.pill:hover .dot,.tl:hover .dot{transform:none}}
+.sheetwait main,.sheetwait .ticker{visibility:hidden}.sheetwait body:after{content:'A carregar dados…';position:fixed;left:0;right:0;top:45vh;text-align:center;color:var(--mut);font:600 16px Barlow,system-ui}
 #t-tacas,#tsheet{display:none}
 #tsheet{position:fixed;inset:0;z-index:19;background:#000a}
 #tsheet .ts-box{position:absolute;left:0;right:0;bottom:0;background:var(--panel);border-top:1px solid var(--line);border-radius:18px 18px 0 0;padding:10px 16px calc(80px + env(safe-area-inset-bottom));animation:tsup .22s cubic-bezier(.2,.8,.2,1)}
@@ -1218,7 +1219,7 @@ function renderVet(){
   $('#v-jogos').innerHTML=`<div class="stack">${vetBanner}${calPanel(vg,'Torneios de Veteranos')}</div>`;
 }
 function setSeasonUI(){const sel=$('#season');sel.innerHTML=SEASONS.map(x=>`<option value="${x.id}"${x.id===SEASON?' selected':''}>${x.label}${x.current?'':x.future?' · em breve':' · arquivo'}</option>`).join('');document.body.classList.toggle('past',!isCur())}
-function renderAll(){setSeasonUI();document.body.classList.toggle('vet',ESC==='vet');document.querySelectorAll('[data-esc]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.esc===ESC));
+function renderAll(){{const rp=t=>{const r=RANKING_ARC.find(x=>x.team===t);return r?r.pos:999};TEAMS_ORDER.sort((x,y)=>rp(x)-rp(y))}setSeasonUI();document.body.classList.toggle('vet',ESC==='vet');document.querySelectorAll('[data-esc]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.esc===ESC));
   if(SEASONS.find(x=>x.id===SEASON).future)renderFuture();else if(!isCur())renderArchive();else if(ESC==='vet')renderVet();else{renderNews();renderComp('invernal');renderComp('linha');renderTeams();renderRanking();renderCal()}
   renderDevos();renderPalmares();renderSobre();buildNav();VIEWS.forEach(([k])=>stagger($('#v-'+k)));EXTRA.forEach(k=>stagger($('#v-'+k)));tickCd();}
 // ---- Devocionais (1 por semana). Exemplos: substituir quando houver textos reais. ----
@@ -1332,7 +1333,7 @@ function applySheet(S){
   const GOK={ranking:'ranking',equipas:'equipas',torneios:'jogos',calendário:'jogos'};
   const ck=c=>Object.keys(COMPS).find(k=>COMPS[k].name===tName(c));
   const nw=S['Notícias'].map((r,i)=>({r,i})).filter(({r})=>r['Título']&&pub(r)).map(({r,i})=>{const l=(r['Ligar a']||'').trim();
-    const n={i,date:isoDate(r.Data),tag:r.Etiqueta||'',title:r['Título'],summary:r.Resumo||'',body:r.Texto||r.Resumo||'',img:imgUrl(r['Imagem (link)']),comp:GOK[l.toLowerCase()]||(TOUR[l]?ck(l)||'jogos':''),team:TEAM[l]||''};
+    const n={i,date:isoDate(r.Data),tag:r.Etiqueta||'',title:r['Título'].trim(),summary:r.Resumo||'',body:r.Texto||r.Resumo||'',img:imgUrl(r['Imagem (link)']),comp:GOK[l.toLowerCase()]||(TOUR[l]?ck(l)||'jogos':''),team:TEAM[l]||''};
     const m=r.Jogo&&MATCHES.find(x=>x.id===r.Jogo.trim());
     if(m){Object.assign(n,{home:m.home,away:m.away,hs:m.hs,as:m.as,score:`${m.hs}–${m.as}`+(m.pen?` (${m.pen})`:'')});
       if(m.isFinal){const hw=m.winner!=='away';Object.assign(n,{homeLbl:hw?'Campeão':'Finalista',awayLbl:hw?'Finalista':'Campeão',champ:hw?m.home:m.away})}else n.homeLbl=n.awayLbl=m.round}
@@ -1398,14 +1399,20 @@ const dsrc=(txt)=>{const e=document.getElementById('datasrc');if(e)e.textContent
 // No máximo uma leitura a cada 10 s; só redesenha se os dados mudaram (sem piscar quando está tudo igual).
 let sheetRaw='',sheetAt=0,sheetBusy=false,reopen=null;
 const stamp=()=>dsrc('Dados lidos da folha da ARC às '+new Date().toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'})+'.');
+let sheetCached=false;
 function loadSheet(){
   if(sheetBusy||Date.now()-sheetAt<10000)return;sheetBusy=true;sheetAt=Date.now();
-  return Promise.all(SHEET_TABS.map(sheetTab)).then(rs=>{const raw=rs.join('\u0001');stamp();if(raw===sheetRaw)return;sheetRaw=raw;
+  return Promise.all(SHEET_TABS.map(sheetTab)).then(rs=>{const raw=rs.join('\u0001');stamp();if(raw===sheetRaw)return;sheetRaw=raw;sheetCached=false;try{localStorage.setItem('arc-sheet',raw)}catch(_){}
     applySheet(Object.fromEntries(SHEET_TABS.map((n,i)=>[n,parseCSV(rs[i])])));
     const y=scrollY,v=location.hash.slice(1);renderAll();buildTicker();show(v);scrollTo(0,y);if(dlg.open&&reopen)reopen();
-  }).catch(err=>{console.warn('Folha Google indisponível, a usar os dados guardados no site.',err);if(!sheetRaw)dsrc('Folha da ARC indisponível: a mostrar os dados guardados no site.')})
-  .finally(()=>{sheetBusy=false});
+  }).catch(err=>{console.warn('Folha Google indisponível, a usar os dados guardados no site.',err);if(!sheetRaw)dsrc('Folha da ARC indisponível: a mostrar os dados guardados no site.');else if(sheetCached)dsrc('Folha da ARC indisponível: a mostrar a última versão lida.')})
+  .finally(()=>{sheetBusy=false;document.documentElement.classList.remove('sheetwait')});
 }
+// Ao abrir: usa logo a última versão lida da folha (guardada no aparelho) em vez dos dados embutidos; na 1.ª visita espera pela folha (máx. 6 s).
+(()=>{let c=null;try{c=localStorage.getItem('arc-sheet')}catch(_){}
+ const rs=c&&c.split('\u0001');
+ if(rs&&rs.length===SHEET_TABS.length){try{applySheet(Object.fromEntries(SHEET_TABS.map((n,i)=>[n,parseCSV(rs[i])])));sheetRaw=c;sheetCached=true;renderAll();buildTicker();show(location.hash.slice(1));return}catch(err){console.warn(err);try{localStorage.removeItem('arc-sheet')}catch(_){}}}
+ document.documentElement.classList.add('sheetwait');setTimeout(()=>document.documentElement.classList.remove('sheetwait'),6000);})();
 loadSheet();
 document.addEventListener('click',e=>{if(e.target.closest('[data-newsarch]'))openArchive()});
 document.addEventListener('click',e=>{const el=e.target.closest('[data-player],[data-news],[data-newsarch],[data-devo],[data-team],[data-go],[data-esc],[data-season]');if(!el)return;
