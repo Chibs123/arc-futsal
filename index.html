@@ -91,6 +91,15 @@ main{padding:24px 0 48px}
 .card h3{margin:0;font-size:21px;line-height:1.15}
 .card p{margin:0;color:var(--mut);font-size:15px;flex:1}
 .card .btn{align-self:flex-start}
+.nimg{display:block;width:100%;max-height:360px;object-fit:cover;border-radius:12px;margin:4px 0 14px;background:var(--line)}
+.card .nimg{max-height:170px;margin:0 0 4px}
+.ndate{font-size:13px;color:var(--mut)}
+.arch{display:flex;flex-direction:column;gap:2px;margin-top:10px}
+.arch button{all:unset;cursor:pointer;display:block;padding:10px 0;border-bottom:1px solid var(--line)}
+.arch button:hover b{text-decoration:underline}
+.arch small{display:block;color:var(--mut);font-size:13px}
+.pf-mv{display:flex;flex-direction:column;gap:6px;margin:0}
+.pf-mv div{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:15px}
 .mini{display:grid}
 .mini>div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 16px;border-top:1px solid var(--line)}
 .mini>div:first-child{border-top:0}
@@ -906,22 +915,29 @@ const court=`<svg class="court" viewBox="0 0 400 200" preserveAspectRatio="xMidY
 
 const INSCR_NEWS=(()=>{const r=MERCADO_INVERNAL.filter(x=>!x.status.startsWith('Emp'));const by={};r.forEach(x=>{(by[x.team]=by[x.team]||[]).push(x.name+(x.role==='Atleta'?'':' (treinador)'))});
  return {tag:'Inscrições · Taça Invernal',comp:'equipas',title:`${r.length} novas inscrições reforçam cinco plantéis para a Taça Invernal`,body:Object.entries(by).map(([t,n])=>`${t}: ${n.join(', ')}`).join('. ')+'.'}})();
-const ALLNEWS=[...NEWS,INSCR_NEWS];
+const ALLNEWS=[{...NEWS[0],homeLbl:'Campeão · 1.º Grupo A',awayLbl:'Finalista · 2.º Grupo A',champ:'Metamorfose'},...NEWS.slice(1),INSCR_NEWS];
+// Movimentos de mercado (nova inscrição, transferência, empréstimo, saída). A folha "Mercado" substitui estes dados.
+const MOVES=[...TRANSFERS.map(t=>({date:t.date.split('/').reverse().join('-'),name:t.name,type:t.type,from:t.from,to:t.to,tour:'Taça Invernal 2026'})),...MERCADO_INVERNAL.filter(x=>!x.status.startsWith('Emp')).map(x=>({date:'2026-11-28',name:x.name,type:'Nova inscrição',from:'',to:x.team,tour:'Taça Invernal 2026'}))];
+const newsBody=n=>n.summary||n.body;
+const newsLinks=(n,pri)=>`${n.comp&&GO_LABEL[n.comp]?`<button class="btn${pri?' pri':''}" data-go="${n.comp}">${GO_LABEL[n.comp]}</button>`:''}${n.team?`<button class="btn" data-team="${esc(n.team)}">Ver ${esc(n.team)}</button>`:n.champ?`<button class="btn" data-team="${esc(n.champ)}">Plantel do campeão</button>`:''}`;
+const nimg=n=>n.img?`<img class="nimg" src="${esc(n.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:'';
+function openArchive(){openDlg(`<span class="kick"><i></i>Arquivo</span><h2 id="dlg-t" class="dlg-h">Todas as notícias</h2><div class="arch">${ALLNEWS.map((n,i)=>`<button data-news="${i}"><small>${n.date?esc(fmtDate(n.date))+' · ':''}${esc(n.tag)}</small><b>${esc(n.title)}</b></button>`).join('')}</div><div class="btns"><button class="btn" data-close>Fechar</button></div>`)}
 function renderNews(){
-  const h=NEWS[0];
+  const h=ALLNEWS[0]||{tag:'',title:'Sem notícias',body:''};const sc=h.home?(h.hs!=null?[h.hs,h.as]:String(h.score).split('–').map(x=>parseInt(x))):null;
   const ff=MATCHES.filter(m=>m.phase==='FF'&&(m.isFinal||m.round.startsWith('3')));
   $('#v-noticias').innerHTML=`<div class="grid"><div class="stack">
   <article class="hero">${court}<span class="kick"><i></i>${esc(h.tag)}</span><h2>${esc(h.title)}</h2>
-   <div class="board"><div class="t">${tl(h.home)}<small>Campeão · 1.º Grupo A</small></div><div class="digits" aria-label="6 a 4"><span data-n="6">6</span>–<span data-n="4">4</span></div><div class="t r">${tl(h.away)}<small>Finalista · 2.º Grupo A</small></div></div>
-   <p>${esc(h.body)}</p><div class="btns"><button class="btn pri" data-news="0">Ler notícia</button><button class="btn" data-go="invernal">Ver quadro da Taça Invernal</button><button class="btn" data-team="Metamorfose">Plantel do campeão</button></div></article>
+   ${nimg(h)}${sc?`<div class="board"><div class="t">${tl(h.home)}<small>${esc(h.homeLbl||'')}</small></div><div class="digits" aria-label="${sc[0]} a ${sc[1]}"><span data-n="${sc[0]}">${sc[0]}</span>–<span data-n="${sc[1]}">${sc[1]}</span></div><div class="t r">${tl(h.away)}<small>${esc(h.awayLbl||'')}</small></div></div>`:''}
+   <p>${esc(newsBody(h))}</p><div class="btns"><button class="btn pri" data-news="0">Ler notícia</button>${newsLinks(h)}</div></article>
   ${nextPanel()}
   <div class="kpis">
    ${['invernal','linha'].map(k=>{const c=COMPS[k],f=MATCHES.find(m=>m.comp===c.name&&m.isFinal);const opp=f?(f.home===c.champion?f.away:f.home):'';return `<button class="kpi" data-go="${k}"><span>Campeão ${esc(c.short)}</span><b>${esc(c.champion)}</b><small>${f?`Final ${f.hs}–${f.as}${f.pen?` (${esc(f.pen)})`:''} vs ${esc(opp.replace(/^IEB |^IB /,''))}`:''}</small></button>`}).join('')}
    <button class="kpi" data-go="ranking"><span>Líder Ranking ARC</span><b data-n="${RANKING_ARC[0].pts}" data-f="pts">${fmtPts(RANKING_ARC[0].pts)}</b><small>${esc(RANKING_ARC[0].team)} · ${RANKING_ARC[0].games} jogos</small></button>
    ${(()=>{const t=topScorers(1)[0];return t?`<button class="kpi" data-go="ranking"><span>Melhor marcador</span><b>${esc(t.name)}</b><small>${t.goals} golos · ${t.motm} MoTM</small></button>`:''})()}
   </div>
-  <div class="news">${ALLNEWS.slice(1).map((n,i0,_,i=i0+1)=>`<article class="card"><span class="kick"><i></i>${esc(n.tag)}</span><h3>${esc(n.title)}</h3><p>${esc(n.body)}</p><button class="btn" data-news="${i}">Ler mais</button></article>`).join('')}</div>
-  ${panel('Transferências & empréstimos',`Registo oficial ${SL()}`,`<div class="tf-list">${TRANSFERS.map(t=>`<div class="tf"><div class="tf-top">${pb(t.name,`<b>${esc(t.name)}</b>`)}<span class="badge loan">${esc(t.type)}</span><span class="tag tf-d">${esc(t.date)}</span></div><div class="tf-mv">${tl(t.from)}<span class="tf-ar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>${tl(t.to)}</div><div class="tf-ok"><span class="tf-p"><span class="tag">Aprovação da origem</span><span class="badge ok">${esc(t.okFrom)}</span></span><span class="tf-p"><span class="tag">Aprovação ARC</span><span class="badge ok">${esc(t.okArc)}</span></span></div></div>`).join('')}</div>`,true)}
+  <div class="news">${ALLNEWS.slice(1,7).map((n,i0,_,i=i0+1)=>`<article class="card">${nimg(n)}<span class="kick"><i></i>${esc(n.tag)}</span>${n.date?`<span class="ndate">${esc(fmtDate(n.date))}</span>`:''}<h3>${esc(n.title)}</h3><p>${esc(newsBody(n))}</p><button class="btn" data-news="${i}">Ler mais</button></article>`).join('')}</div>
+  ${ALLNEWS.length>1?`<div><button class="btn" data-newsarch>Arquivo de notícias (${ALLNEWS.length})</button></div>`:''}
+  ${panel('Transferências & empréstimos',`Registo oficial ${SL()}`,`<div class="tf-list">${TRANSFERS.slice(0,5).map(t=>`<div class="tf"><div class="tf-top">${pb(t.name,`<b>${esc(t.name)}</b>`)}<span class="badge loan">${esc(t.type)}</span><span class="tag tf-d">${esc(t.date)}</span></div><div class="tf-mv">${tl(t.from)}<span class="tf-ar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>${tl(t.to)}</div><div class="tf-ok"><span class="tf-p"><span class="tag">Aprovação da origem</span><span class="badge ok">${esc(t.okFrom||'—')}</span></span><span class="tf-p"><span class="tag">Aprovação ARC</span><span class="badge ok">${esc(t.okArc||'—')}</span></span></div></div>`).join('')}</div>`,true)}
   </div><aside class="stack">${devoAside()}
   ${panel('Finais & pódios',SL(),`<div class="mini">${ff.map(m=>`<div><div><span class="sub">${esc(COMPS[m.comp.includes('Invernal')?'invernal':'linha'].short)} · ${esc(m.round)}</span>${esc(m.home)} <b>${scoreTxt(m)}</b> ${esc(m.away)}${m.pen?`<span class="sub">${esc(m.pen)}</span>`:''}</div></div>`).join('')}</div>`,true)}
   ${panel('Top 5 · Ranking ARC','',`<div class="mini">${RANKING_ARC.slice(0,5).map(r=>`<div><span><span class="pos">${r.pos}.º</span> ${tl(r.team)}</span><b>${fmtPts(r.pts)}</b></div>`).join('')}</div>`,true)}
@@ -996,7 +1012,7 @@ function countUp(root){if(RM)return;root.querySelectorAll('[data-n]').forEach(el
  const step=t=>{const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);el.textContent=fmt(to*e);if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)})}
 function moveInd(){const b=document.querySelector('nav button[aria-selected=true]'),i=document.querySelector('nav .ind');if(b&&i){i.style.width=b.offsetWidth+'px';i.style.transform=`translateX(${b.offsetLeft}px)`}}
 function buildTicker(){const ts=topScorers(1)[0],r0=RANKING_ARC[0],loan=TRANSFERS[0];const TK=[...MATCHES.filter(m=>m.phase==='FF').reverse().map(m=>`<span><em>${esc(m.comp.replace(' 2026',''))} · ${esc(m.round)}</em><b>${esc(m.home)}</b><span class="sc" style="padding:0;border:0">${m.hs}–${m.as}</span><b>${esc(m.away)}</b>${m.pen?`<small>(${esc(m.pen)})</small>`:''}</span>`),
- r0?`<span><em>Ranking ARC</em><b>1.º ${esc(r0.team)}</b> ${fmtPts(r0.pts)} pts</span>`:'',ts?`<span><em>Melhor marcador</em><b>${esc(ts.name)}</b> ${ts.goals} golos</span>`:'',loan?`<span><em>Mercado</em><b>${esc(loan.name)}</b> emprestado ao ${esc(loan.to)}</span>`:''].join('');
+ r0?`<span><em>Ranking ARC</em><b>1.º ${esc(r0.team)}</b> ${fmtPts(r0.pts)} pts</span>`:'',ts?`<span><em>Melhor marcador</em><b>${esc(ts.name)}</b> ${ts.goals} golos</span>`:'',loan?`<span><em>Mercado</em><b>${esc(loan.name)}</b> ${/empr/i.test(loan.type)?'emprestado ao':/sa[ií]da/i.test(loan.type)?'deixa o':'transferido para o'} ${esc(/sa[ií]da/i.test(loan.type)?loan.from:loan.to)}</span>`:''].join('');
 $('#tk').innerHTML=TK+TK.replace(/<span>/g,'<span aria-hidden="true">');}
 buildTicker();
 function show(v){
@@ -1035,7 +1051,7 @@ const dlg=document.getElementById('dlg'),dlgC=document.getElementById('dlg-c');
 const closeBtn='<button class="dlg-x" data-close aria-label="Fechar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
 function openDlg(html){dlgC.innerHTML=closeBtn+html;dlgC.scrollTop=0;if(!dlg.open)dlg.showModal();countUp(dlgC)}
 function openNews(i){const n=ALLNEWS[i];
-  openDlg(`<span class="kick"><i></i>${esc(n.tag)}</span><h2 id="dlg-t" class="dlg-h">${esc(n.title)}</h2>${n.home?`<div class="board sm"><div class="t">${tl(n.home)}</div><div class="digits">${esc(n.score)}</div><div class="t r">${tl(n.away)}</div></div>`:''}<div class="dlg-body">${esc(n.body).split('. ').length>3&&n===INSCR_NEWS?'<ul>'+n.body.replace(/\.$/,'').split('. ').map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>':`<p>${esc(n.body)}</p>`}</div><div class="btns">${n.comp&&GO_LABEL[n.comp]?`<button class="btn pri" data-go="${n.comp}">${GO_LABEL[n.comp]}</button>`:''}<button class="btn" data-close>Fechar</button></div>`)}
+  openDlg(`<span class="kick"><i></i>${esc(n.tag)}</span><h2 id="dlg-t" class="dlg-h">${esc(n.title)}</h2>${n.date?`<p class="ndate" style="margin:0 0 8px">${esc(fmtDate(n.date,{day:'numeric',month:'long',year:'numeric'}))}</p>`:''}${nimg(n)}${n.home?`<div class="board sm"><div class="t">${tl(n.home)}</div><div class="digits">${esc(n.score)}</div><div class="t r">${tl(n.away)}</div></div>`:''}<div class="dlg-body">${(s=>s.length>3&&s.every(x=>x.includes(': ')))(n.body.replace(/\.$/,'').split('. '))?'<ul>'+n.body.replace(/\.$/,'').split('. ').map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>':`<p>${esc(n.body)}</p>`}</div><div class="btns">${newsLinks(n,true)}<button class="btn" data-close>Fechar</button></div>`)}
 function openPlayer(name){
   const st=PLAYER_STATS.filter(p=>p.name===name);
   let ath=null,ateam=null;for(const t of TEAMS_ORDER){const a=(TEAMS_DATA[t]?.athletes||[]).find(a=>a.name===name);if(a){ath=a;ateam=t;break}}
@@ -1046,6 +1062,7 @@ function openPlayer(name){
   openDlg(`<div class="pf-h">${team?crest(team,'bigcrest'):''}<div><span class="tag">${ath?`${ath.num?'N.º '+esc(ath.num)+' · ':''}${esc(ath.pos||'')}${ath.elig?' · '+esc(ath.elig.replace('Principal','Seniores')):''}`:'Jogador'}</span><h2 id="dlg-t" class="dlg-h">${esc(name)}</h2>${team?`<button class="btn sm" data-team="${esc(team)}">${esc(team)} · ver plantel</button>`:''}</div></div>
   <div class="pf-tiles">${tiles.map(([l,v,c])=>`<div class="pf-t ${c}"><b data-n="${v}" data-f="int">${v}</b><span>${l}</span></div>`).join('')}</div>
   <h3 class="pf-s">Por torneio</h3>${`<div class="scroll"><table><thead><tr><th>Torneio</th><th class="hm">Equipa</th><th class="n">Golos</th><th class="n">MVP</th><th class="n">CA</th><th class="n">CV</th></tr></thead><tbody>${[['Taça da Linha','linha'],['Taça Invernal','invernal']].flatMap(([c,k])=>{const rows=st.filter(p=>p.comp===c);if(rows.length)return rows.map(p=>`<tr><td><b>${esc(p.comp)}</b><span class="pteam">${esc(p.team)}</span></td><td class="hm">${tl(p.team)}</td><td class="n"><b>${p.goals}</b></td><td class="n">${p.motm}</td><td class="n">${p.yc}</td><td class="n">${p.rc}</td></tr>`);const why=ath&&!ath[k]?'Não inscrito neste torneio':'Sem golos, MVP nem cartões';return [`<tr class="nodata"><td><b>${esc(c)}</b><span class="pteam">${esc(why)}</span></td><td class="hm">${team?tl(team):''}</td><td class="n" colspan="4" style="color:var(--mut)">Sem dados</td></tr>`]}).join('')}${st.filter(p=>p.comp!=='Taça da Linha'&&p.comp!=='Taça Invernal').map(p=>`<tr><td><b>${esc(p.comp)}</b><span class="pteam">${esc(p.team)}</span></td><td class="hm">${tl(p.team)}</td><td class="n"><b>${p.goals}</b></td><td class="n">${p.motm}</td><td class="n">${p.yc}</td><td class="n">${p.rc}</td></tr>`).join('')}</tbody></table></div>`}
+  ${(()=>{const mv=MOVES.filter(m=>m.name===name).sort((a,b)=>(a.date||'').localeCompare(b.date||''));return mv.length?`<h3 class="pf-s">Percurso</h3><div class="pf-mv">${mv.map(m=>`<div>${m.date?`<span class="tag">${esc(fmtDate(m.date))}</span>`:''}<span class="badge${/inscri/i.test(m.type)?'':' loan'}">${esc(m.type)}</span>${m.from?`${esc(m.from)} → `:''}${esc(m.to)}${m.tour?`<span class="tag">${esc(m.tour)}</span>`:''}</div>`).join('')}</div>`:''})()}
   <h3 class="pf-s">Prémios individuais</h3>${aw.length?`<div class="pf-aw">${aw.map(a=>`<span class="badge ok">🏆 ${esc(a)}</span>`).join('')}</div>`:'<p class="dlg-empty">Ainda sem prémios individuais registados.</p>'}`)}
 dlg.addEventListener('click',e=>{if(e.target===dlg||e.target.closest('[data-close]'))dlg.close()});
 
@@ -1173,7 +1190,7 @@ show(location.hash.slice(1));
 // O site abre logo com os dados guardados no ficheiro e depois troca-os pelos da folha.
 // A folha tem de estar partilhada como "Qualquer pessoa com o link: Leitor".
 const SHEET_ID='11yYEqb8C97Amu9q4VxlWKtyWGOKB9b_TOUZa-6PHF_Q';
-const SHEET_TABS=['Equipas','Jogadores','Inscrições','Torneios','Jogos','Eventos','Ranking','Prémios'];
+const SHEET_TABS=['Equipas','Jogadores','Inscrições','Torneios','Jogos','Eventos','Ranking','Prémios','Notícias','Mercado','Devocionais'];
 function parseCSV(t){const rows=[];let row=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];
   if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
   else if(c==='"')q=true;else if(c===','){row.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=''}else f+=c}
@@ -1209,6 +1226,23 @@ function applySheet(S){
   const order=m=>m.phase==='FG'?0:m.round.startsWith('Meia')?1:m.round.startsWith('3')?2:3;
   ms.sort((a,b)=>(a.comp<b.comp?1:a.comp>b.comp?-1:0)||order(a)-order(b));
   refill(MATCHES,ms);
+  // Notícias, mercado e devocionais (cada linha é uma publicação; mais recentes primeiro)
+  const desc=(a,b)=>(b.date||'').localeCompare(a.date||'')||b.i-a.i,pub=r=>!/^n/i.test(r.Publicar||'Sim');
+  const imgUrl=u=>{u=(u||'').trim();if(!u)return '';const id=(u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:.*&)?id=)([\w-]+)/)||[])[1];return id?`https://drive.google.com/thumbnail?id=${id}&sz=w1600`:u};
+  const GOK={ranking:'ranking',equipas:'equipas',torneios:'jogos',calendário:'jogos'};
+  const ck=c=>Object.keys(COMPS).find(k=>COMPS[k].name===tName(c));
+  const nw=S['Notícias'].map((r,i)=>({r,i})).filter(({r})=>r['Título']&&pub(r)).map(({r,i})=>{const l=(r['Ligar a']||'').trim();
+    const n={i,date:isoDate(r.Data),tag:r.Etiqueta||'',title:r['Título'],summary:r.Resumo||'',body:r.Texto||r.Resumo||'',img:imgUrl(r['Imagem (link)']),comp:GOK[l.toLowerCase()]||(TOUR[l]?ck(l)||'jogos':''),team:TEAM[l]||''};
+    const m=r.Jogo&&MATCHES.find(x=>x.id===r.Jogo.trim());
+    if(m){Object.assign(n,{home:m.home,away:m.away,hs:m.hs,as:m.as,score:`${m.hs}–${m.as}`+(m.pen?` (${m.pen})`:'')});
+      if(m.isFinal){const hw=m.winner!=='away';Object.assign(n,{homeLbl:hw?'Campeão':'Finalista',awayLbl:hw?'Finalista':'Campeão',champ:hw?m.home:m.away})}else n.homeLbl=n.awayLbl=m.round}
+    return n}).sort(desc);
+  refill(ALLNEWS,nw);
+  const dmy=d=>d?d.split('-').reverse().join('/'):'';
+  const mv=S.Mercado.map((r,i)=>({r,i})).filter(({r})=>r.Jogador||r.Nome).map(({r,i})=>({i,date:isoDate(r.Data),name:PL[r.Jogador]?.Nome||r.Nome,type:r.Tipo||'',
+    from:r['Equipa de origem']?tn(r['Equipa de origem']):'',to:r['Equipa de destino']?tn(r['Equipa de destino']):'',tour:r.Torneio?tName(r.Torneio):'',okFrom:r['Aprovação da origem']||'',okArc:r['Aprovação ARC']||''})).sort(desc);
+  refill(MOVES,mv);refill(TRANSFERS,mv.filter(m=>!/inscri/i.test(m.type)).map(m=>({...m,date:dmy(m.date)})));
+  refill(DEVOS,S.Devocionais.map((r,i)=>({r,i})).filter(({r})=>r['Título']&&pub(r)).map(({r,i})=>({i,date:isoDate(r.Data),title:r['Título'],ref:r['Referência']||'',verse:r['Versículo']||'',body:r.Texto||'',author:r.Autor||'',example:/^s/i.test(r.Exemplo||'')})).sort(desc));
   // Classificações dos grupos e campeões
   Object.entries(COMPS).forEach(([k,c])=>{
     const G={};MATCHES.filter(m=>m.comp===c.name&&m.phase==='FG').forEach(m=>{const g=G[m.group]=G[m.group]||{};
@@ -1270,8 +1304,9 @@ function loadSheet(){
   .finally(()=>{sheetBusy=false});
 }
 loadSheet();
-document.addEventListener('click',e=>{const el=e.target.closest('[data-player],[data-news],[data-devo],[data-team],[data-go],[data-esc],[data-season]');if(!el)return;
-  const d=el.dataset;reopen=d.player!=null?()=>openPlayer(d.player):d.news!=null?()=>openNews(+d.news):d.devo!=null?()=>openDevo(+d.devo):null;loadSheet()},true);
+document.addEventListener('click',e=>{if(e.target.closest('[data-newsarch]'))openArchive()});
+document.addEventListener('click',e=>{const el=e.target.closest('[data-player],[data-news],[data-newsarch],[data-devo],[data-team],[data-go],[data-esc],[data-season]');if(!el)return;
+  const d=el.dataset;reopen=d.player!=null?()=>openPlayer(d.player):d.news!=null?()=>openNews(+d.news):d.devo!=null?()=>openDevo(+d.devo):d.newsarch!=null?openArchive:null;loadSheet()},true);
 addEventListener('hashchange',loadSheet);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')loadSheet()});
 }
