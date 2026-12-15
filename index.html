@@ -591,15 +591,16 @@ tr:has([data-player]),.mini>div:has([data-player]){cursor:pointer}
 }
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){@media(max-width:700px){dialog#dlg{background:rgba(28,28,30,.96)}}}
 /* Assinatura no rodapé: escreve-se sozinha quando aparece no ecrã */
-footer .wrap{display:flow-root;position:relative}
-.sig{float:right;font:400 34px/1 Allura,cursive;color:var(--soft);opacity:.75;white-space:nowrap;margin:-6px 0 0 16px;transition:opacity .3s,color .3s;clip-path:inset(-24px 100% -24px -24px);text-shadow:0 0 10px rgba(255,255,255,.28)}
+footer .flinks{margin-bottom:0}
+footer .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px 16px;flex-wrap:wrap}
+.sig{font:400 34px/1 Allura,cursive;color:var(--soft);opacity:.75;white-space:nowrap;margin:0 0 0 auto;transition:opacity .3s,color .3s;clip-path:inset(-24px 100% -24px -24px);text-shadow:0 0 10px rgba(255,255,255,.28)}
 .sig b{font-weight:400;color:var(--acc);text-shadow:0 0 10px color-mix(in srgb,var(--acc) 65%,transparent)}
 .sig-by{font-size:.55em}
 .sig:hover{opacity:1;color:var(--ink);text-shadow:0 0 14px rgba(255,255,255,.4)}
 .sig.on{animation:sigw 1.8s ease-out .2s forwards}
 @keyframes sigw{to{clip-path:inset(-24px -24px -24px -24px)}}
 @media(prefers-reduced-motion:reduce){.sig{clip-path:none}.sig.on{animation:none}}
-@media(max-width:700px){.sig{float:none;position:absolute;right:max(3vw,14px);top:6px;margin:0;font-size:30px}}
+@media(max-width:700px){footer .wrap{flex-wrap:nowrap;gap:10px}footer .flinks{min-width:0;gap:6px 14px}.sig{font-size:28px;flex:none}}
 </style>
 </head>
 <body>
@@ -629,7 +630,7 @@ footer .wrap{display:flow-root;position:relative}
   <section class="view" id="v-regulamento"></section>
 </main>
 <dialog id="dlg" aria-labelledby="dlg-t"><div class="dlg-in" id="dlg-c"></div></dialog>
-<footer><div class="wrap"><div class="flinks" role="navigation" aria-label="Mais"><button data-go="palmares">Palmarés</button><button data-go="sobre">Sobre a ARC</button><button data-go="devocionais">Devocionais</button></div>ARC · Associação Reino de Cristo — Portal de futsal. <span id="datasrc">A carregar os dados da folha da ARC…</span><span class="sig" role="img" aria-label="Site feito por Chibs"><span class="sig-by">By:</span> Chib<b>s</b></span></div></footer>
+<footer><div class="wrap"><div class="flinks" role="navigation" aria-label="Mais"><button data-go="palmares">Palmarés</button><button data-go="sobre">Sobre a ARC</button><button data-go="devocionais">Devocionais</button></div><span class="sig" role="img" aria-label="Site feito por Chibs"><span class="sig-by">By:</span> Chib<b>s</b></span></div></footer>
 <script>const RANKING_ARC = [
   { pos: 1, team: `Metamorfose`, pts: 1111.40, games: 11 },
   { pos: 2, team: `Arrifana/RM`, pts: 1045.51, games: 5 },
