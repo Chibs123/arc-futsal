@@ -594,13 +594,14 @@ tr:has([data-player]),.mini>div:has([data-player]){cursor:pointer}
 footer .flinks{margin-bottom:0}
 footer .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px 16px;flex-wrap:wrap}
 .sig{font:400 34px/1 Allura,cursive;color:var(--soft);opacity:.75;white-space:nowrap;margin:0 0 0 auto;transition:opacity .3s,color .3s;clip-path:inset(-24px 100% -24px -24px);text-shadow:0 0 10px rgba(255,255,255,.28)}
+.sig{padding-right:.14em}
 .sig b{font-weight:400;color:var(--acc);text-shadow:0 0 10px color-mix(in srgb,var(--acc) 65%,transparent)}
 .sig-by{font-size:.55em}
 .sig:hover{opacity:1;color:var(--ink);text-shadow:0 0 14px rgba(255,255,255,.4)}
 .sig.on{animation:sigw 1.8s ease-out .2s forwards}
 @keyframes sigw{to{clip-path:inset(-24px -24px -24px -24px)}}
 @media(prefers-reduced-motion:reduce){.sig{clip-path:none}.sig.on{animation:none}}
-@media(max-width:700px){footer .wrap{flex-wrap:nowrap;gap:10px}footer .flinks{min-width:0;gap:6px 14px}.sig{font-size:28px;flex:none}}
+@media(max-width:700px){main.wrap{padding-bottom:28px}footer .wrap{flex-wrap:nowrap;gap:10px}footer .flinks{min-width:0;gap:6px 14px}.sig{font-size:28px;flex:none}}
 </style>
 </head>
 <body>
