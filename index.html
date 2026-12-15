@@ -525,6 +525,9 @@ button,a,[data-player],[data-team],[data-news],[data-go],select{touch-action:man
  .hero:has(.board) .digits{font-size:clamp(72px,7vw,110px)}
 }@media(min-width:1400px){.navlogo{left:calc((100% - 1400px)/2 + max(3vw,14px))}}
 @media(max-width:700px){.dsk{display:none!important}}
+/* Destaque: o texto fica curto (4 linhas no telemóvel, 6 no PC); o resto lê-se em "Ler notícia" */
+.hero>p:not(.ndate){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:6;line-clamp:6;overflow:hidden}
+@media(max-width:700px){.hero>p:not(.ndate){-webkit-line-clamp:4;line-clamp:4}}
 </style>
 </head>
 <body>
