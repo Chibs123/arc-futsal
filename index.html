@@ -555,6 +555,12 @@ dialog#dlg,dialog#dlg:focus,dialog#dlg:focus-visible{outline:none}
 .pf-t.g::before{background:var(--acc)}.pf-t.m::before{background:var(--win)}.pf-t.y::before{background:var(--acc2)}.pf-t.r::before{background:#e53935}
 .pf-t b{font-size:34px}
 .pf-aw .badge{font-size:14px;padding:6px 12px}
+/* jogos e torneios na ficha */
+.pf-games{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center}
+.pf-j{font-size:13px;color:var(--soft);padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--acc) 18%,transparent)}
+.pf-j b{color:var(--ink);font-family:"Barlow Condensed";font-size:16px}
+.pf-tc{font-size:12px;padding:3px 9px;border-radius:999px;background:color-mix(in srgb,var(--ink) 6%,transparent);color:var(--mut)}
+.pf-tc.on{color:var(--win);background:color-mix(in srgb,var(--win) 14%,transparent)}
 /* linhas que abrem um jogador */
 tr:has([data-player]),.mini>div:has([data-player]){cursor:pointer}
 @media(hover:hover){tr:has([data-player]):hover td{background:color-mix(in srgb,var(--ink) 4%,transparent)}}
@@ -1089,6 +1095,12 @@ const initials = (t) => INI_FIX[t] || t.replace(/^(IEB|IB)\s+/, '').split(/[\s/-
 // Todos os jogos contam (incluindo o de 3.º/4.º lugar), exceto os marcados "Conta para estatísticas = Não" na folha.
 const countsAsGame = (m) => m.stats !== false;
 const gamesOf = (team, compShort) => MATCHES.filter(m => countsAsGame(m) && m.comp.startsWith(compShort) && (m.home === team || m.away === team)).length;
+// Jogos de um jogador: em cada torneio em que está inscrito, conta todos os jogos que a equipa fez
+// (fase de grupos, meias, final, 3.º/4.º), tenha ou não golos ou cartões. compShort/teamF limitam a um torneio ou equipa.
+function gamesPlayed(name,compShort,teamF){let g=0,found=false;
+  for(const t of TEAMS_ORDER){if(teamF&&t!==teamF)continue;const a=(TEAMS_DATA[t]?.athletes||[]).find(x=>x.name===name);if(!a)continue;
+    for(const [k,c] of Object.entries(COMPS)){if(!a[k])continue;const sh=c.name.replace(/\s*\d{4}$/,'');if(compShort&&!compShort.startsWith(sh)&&!sh.startsWith(compShort))continue;found=true;g+=gamesOf(t,sh)}}
+  return found?g:null}
 // Desempate dos marcadores: mais golos, depois menos jogos, depois mais MoTM.
 const scorerSort = (a, b) => b.goals - a.goals || a.games - b.games || b.motm - a.motm || a.name.localeCompare(b.name);
 function players(comp = 'all', team = 'all', q = '') {
@@ -1096,12 +1108,14 @@ function players(comp = 'all', team = 'all', q = '') {
   PLAYER_STATS.filter(p => (comp === 'all' || p.comp === comp) && (team === 'all' || p.team === team))
     .forEach(p => { const k = p.name + '|' + p.team; const o = map.get(k) || { name: p.name, team: p.team, goals: 0, motm: 0, yc: 0, rc: 0, games: 0 };
       o.goals += p.goals; o.motm += p.motm; o.yc += p.yc; o.rc += p.rc; o.games += gamesOf(p.team, p.comp); map.set(k, o); });
+  map.forEach(o => { const g = gamesPlayed(o.name, comp === 'all' ? '' : comp, o.team); if (g != null) o.games = g; });
   const s = q.trim().toLowerCase();
   return [...map.values()].filter(p => !s || p.name.toLowerCase().includes(s)).sort(scorerSort);
 }
 function topScorers(n = 5) {
   const map = new Map();
   PLAYER_STATS.forEach(p => { const o = map.get(p.name) || { name: p.name, team: p.team, goals: 0, motm: 0, games: 0 }; o.goals += p.goals; o.motm += p.motm; o.games += gamesOf(p.team, p.comp); map.set(p.name, o); });
+  map.forEach(o => { const g = gamesPlayed(o.name); if (g != null) o.games = g; });
   return [...map.values()].sort(scorerSort).slice(0, n);
 }
 const matchesOf = (compKey, phase) => MATCHES.filter(m => m.comp === COMPS[compKey].name && (!phase || m.phase === phase));
@@ -1199,10 +1213,10 @@ function teamSide(){
   const top=[...M.values()].filter(p=>p.goals||p.motm).sort((a,b)=>b.goals-a.goals||b.motm-a.motm||a.name.localeCompare(b.name,'pt')).slice(0,5);
   const sc=panel('Marcadores da equipa',`Época ${SL()}`,top.length?`<div class="mini">${top.map((p,i)=>`<div><span><span class="pos">${i+1}.</span> ${pb(p.name,`<b style="font-family:Barlow;font-size:16px">${esc(p.name)}</b>`)}${p.motm?`<span class="sub">${p.motm} MoTM</span>`:''}</span><b>${p.goals}</b></div>`).join('')}</div>`:'<p class="pb" style="margin:0;color:var(--mut)">Sem golos registados.</p>',true);
   const t=nextTour();let nx='';
-  if(t){const d=t.tentative?null:tDate(t);const when=d&&t.date?esc(fmtDate(t.date,{weekday:'long',day:'numeric',month:'long'})):'Data por definir';
+  if(t){const d=tDate(t);const when=d&&t.date?(t.tentative?'Prevista: ':'')+(t.when?esc(t.when):esc(fmtDate(t.date,{weekday:'long',day:'numeric',month:'long'}))):'Data por definir';
     const where=!t.tentative&&t.venue?esc(t.venue)+(t.town?' · '+esc(t.town):''):(t.town&&!t.tentative?'Pavilhão por definir · '+esc(t.town):'Local por definir');
     nx=panel('Próximo torneio','',`<div style="display:grid;gap:6px"><b style="font-size:18px">${esc(t.name)}</b><span class="tag">${ICAL} ${when}</span><span class="tag">${IPIN} ${where}</span><div style="margin-top:6px"><button class="btn sm" data-go="jogos">Ver calendário</button></div></div>`);}
-  return `<div class="stack dsk">${sc}${nx}</div>`;
+  return `<div class="stack">${sc}${nx?`<div class="dsk">${nx}</div>`:''}</div>`;
 }
 function renderTeams(){
   const d=TEAMS_DATA[team];
@@ -1249,7 +1263,7 @@ const mapUrl=t=>t.venue?'https://www.google.com/maps/search/?api=1&query='+encod
 const ICAL='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M9 3v5M15 3v5"/></svg>',IPIN='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',ICUP='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg>';
 const tStatus=t=>t.status?`<span class="badge ok">${esc(t.status)}</span>`:t===nextTour()?'<span class="badge loan">Próximo</span>':t.tentative?'<span class="badge">Por confirmar</span>':t.date?'<span class="badge">Agendado</span>':'<span class="badge">Por anunciar</span>';
 function calPanel(list,title){return panel(title,'Datas e locais',`<div class="tourn">${list.map(t=>`<div class="tr-row"><div class="tlogo">${tlogo(t.logo)}</div><div class="tr-main"><div class="tr-h"><h3>${esc(t.name)}</h3>${tStatus(t)}</div>
- <div class="tr-meta"><span>${ICAL}<span>${t.date?`${t.tentative?'Prevista: ':''}${esc(fmtDate(t.date,{weekday:'short',day:'numeric',month:'short',year:'numeric'}))}`:'Data por definir'}</span></span>
+ <div class="tr-meta"><span>${ICAL}<span>${t.date?`${t.tentative?'Prevista: ':''}${t.when?esc(t.when):esc(fmtDate(t.date,{weekday:'short',day:'numeric',month:'short',year:'numeric'}))}`:'Data por definir'}</span></span>
  <span>${IPIN}<span>${t.venue||t.town?esc([t.venue||'Pavilhão por definir',t.town].filter(Boolean).join(' · ')):'Local por definir'}${t.venue?` · <a class="mlink" href="${mapUrl(t)}" target="_blank" rel="noopener">mapa</a>`:''}</span></span>
  ${t.champ?`<span>${ICUP}<span>Campeão: <b>${esc(t.champ)}</b></span></span>`:''}</div></div>${t.go?`<div class="tr-side"><button class="btn sm" data-go="${t.go}">Ver torneio</button></div>`:''}</div>`).join('')}</div>${list.some(t=>!t.date)?`<p class="note pb" style="margin:0">${list.filter(t=>!t.date).map(t=>esc(t.name)).join(', ')}: ainda sem data nem pavilhão.</p>`:''}`,true)}
 function renderCal(){$('#v-jogos').innerHTML=`<div class="stack">${calPanel(TOURNAMENTS.filter(t=>t.esc!=='Velha Guarda'),`Torneios de Seniores · época ${SL()}`)}<div class="two">${panel('Palmarés','',`<p class="pb" style="margin:0;color:var(--soft)">Campeões, pódios e prémios individuais de todas as épocas. <button class="btn sm" data-go="palmares">Ver palmarés</button></p>`)}${panel('Também na ARC','',`<p class="pb" style="margin:0;color:var(--soft)">As Taças Velha Guarda 1 e 2 são de Veteranos. <button class="btn sm" data-esc="vet">Ver Veteranos</button></p>`)}</div></div>`
@@ -1349,11 +1363,14 @@ function openPlayer(name){
   let ath=null,ateam=null;for(const t of TEAMS_ORDER){const a=(TEAMS_DATA[t]?.athletes||[]).find(a=>a.name===name);if(a){ath=a;ateam=t;break}}
   const team=ateam||st[0]?.team||'';
   const sum=k=>st.reduce((s,p)=>s+p[k],0);
+  // Torneios em que esteve inscrito (por que equipa) e quantos jogos a equipa fez em cada um
+  const insc=Object.entries(COMPS).map(([k,c])=>{const sh=c.short||c.name.replace(/\s*\d{4}$/,'');let tm='';for(const t of TEAMS_ORDER){const a=(TEAMS_DATA[t]?.athletes||[]).find(x=>x.name===name);if(a&&a[k]){tm=t;break}}return {k,sh,tm,g:tm?gamesOf(tm,sh):0}});
+  const totJ=insc.reduce((s,i)=>s+i.g,0);
   const aw=AWARDS[name]||[];
   const tiles=[['Golos',sum('goals'),'g'],['MVP',sum('motm'),'m'],['Amarelos',sum('yc'),'y'],['Vermelhos',sum('rc'),'r']];
-  openDlg(`<div class="pf-h">${ath&&ath.num?`<span class="pf-num" aria-hidden="true">${esc(ath.num)}</span>`:''}<span class="pf-ph">${avatar(name,team,'big')}${team?crest(team):''}</span><div class="pf-id"><h2 id="dlg-t" class="dlg-h">${esc(name)}</h2><div class="pf-chips">${ath?[ath.num?'N.º '+esc(ath.num):'',esc(ath.pos||''),ath.elig?esc(ath.elig.replace('Principal','Seniores')):''].filter(Boolean).map(c=>`<span>${c}</span>`).join(''):'<span>Jogador</span>'}</div>${team?`<button class="pf-team" data-team="${esc(team)}">${crest(team)}<span>${esc(team)}</span><small>Ver plantel ›</small></button>`:''}</div></div>
+  openDlg(`<div class="pf-h">${ath&&ath.num?`<span class="pf-num" aria-hidden="true">${esc(ath.num)}</span>`:''}<span class="pf-ph">${avatar(name,team,'big')}${team?crest(team):''}</span><div class="pf-id"><h2 id="dlg-t" class="dlg-h">${esc(name)}</h2><div class="pf-chips">${ath?[ath.num?'N.º '+esc(ath.num):'',esc(ath.pos||''),ath.elig?esc(ath.elig.replace('Principal','Seniores')):''].filter(Boolean).map(c=>`<span>${c}</span>`).join(''):'<span>Jogador</span>'}</div>${team?`<button class="pf-team" data-team="${esc(team)}">${crest(team)}<span>${esc(team)}</span><small>Ver plantel ›</small></button>`:''}${ath?`<div class="pf-games"><span class="pf-j"><b>${totJ}</b> ${totJ===1?'jogo':'jogos'}</span>${insc.slice().reverse().map(i=>`<span class="pf-tc${i.tm?' on':''}" title="${i.tm?esc(i.g+' jogos'):'Não inscrito'}">${i.tm?'✓':'–'} ${esc(i.sh.replace('Taça ','').replace(/^da /,''))}</span>`).join('')}</div>`:''}</div></div>
   <div class="pf-tiles">${tiles.map(([l,v,c])=>`<div class="pf-t ${c}"><b data-n="${v}" data-f="int">${v}</b><span>${l}</span></div>`).join('')}</div>
-  <h3 class="pf-s">Por torneio</h3>${`<div class="scroll"><table><thead><tr><th>Torneio</th><th class="hm">Equipa</th><th class="n">Golos</th><th class="n">MVP</th><th class="n">CA</th><th class="n">CV</th></tr></thead><tbody>${[['Taça da Linha','linha'],['Taça Invernal','invernal']].flatMap(([c,k])=>{const rows=st.filter(p=>p.comp===c);if(rows.length)return rows.map(p=>`<tr><td><b>${esc(p.comp)}</b><span class="pteam">${esc(p.team)}</span></td><td class="hm">${tl(p.team)}</td><td class="n"><b>${p.goals}</b></td><td class="n">${p.motm}</td><td class="n">${p.yc}</td><td class="n">${p.rc}</td></tr>`);const notIn=ath&&!ath[k],why=notIn?'Não inscrito neste torneio':'Sem golos, MVP nem cartões';return [`<tr class="nodata"><td><b>${esc(c)}</b><span class="pteam">${esc(why)}</span></td><td class="hm">${team&&!notIn?tl(team):''}</td><td class="n" colspan="4" style="color:var(--mut)">${notIn?'Não inscrito':'Sem registos'}</td></tr>`]}).join('')}${st.filter(p=>p.comp!=='Taça da Linha'&&p.comp!=='Taça Invernal').map(p=>`<tr><td><b>${esc(p.comp)}</b><span class="pteam">${esc(p.team)}</span></td><td class="hm">${tl(p.team)}</td><td class="n"><b>${p.goals}</b></td><td class="n">${p.motm}</td><td class="n">${p.yc}</td><td class="n">${p.rc}</td></tr>`).join('')}</tbody></table></div>`}
+  <h3 class="pf-s">Por torneio</h3>${`<div class="scroll"><table><thead><tr><th>Torneio</th><th class="hm">Equipa</th><th class="n">J</th><th class="n">Golos</th><th class="n">MVP</th><th class="n">CA</th><th class="n">CV</th></tr></thead><tbody>${[['Taça da Linha','linha'],['Taça Invernal','invernal']].flatMap(([c,k])=>{const rows=st.filter(p=>p.comp===c);const ij=insc.find(i=>i.k===k);if(rows.length)return rows.map(p=>`<tr><td><b>${esc(p.comp)}</b><span class="pteam">${esc(p.team)}</span></td><td class="hm">${tl(p.team)}</td><td class="n">${ij&&ij.tm?gamesOf(p.team,ij.sh):gamesOf(p.team,p.comp)}</td><td class="n"><b>${p.goals}</b></td><td class="n">${p.motm}</td><td class="n">${p.yc}</td><td class="n">${p.rc}</td></tr>`);const notIn=ath&&!ath[k],why=notIn?'Não inscrito neste torneio':'Sem golos, MVP nem cartões';return [`<tr class="nodata"><td><b>${esc(c)}</b><span class="pteam">${esc(why)}</span></td><td class="hm">${team&&!notIn?tl(team):''}</td>${notIn?'<td class="n" colspan="5" style="color:var(--mut)">Não inscrito</td>':`<td class="n">${ij?ij.g:''}</td><td class="n" colspan="4" style="color:var(--mut)">Sem registos</td>`}</tr>`]}).join('')}${st.filter(p=>p.comp!=='Taça da Linha'&&p.comp!=='Taça Invernal').map(p=>`<tr><td><b>${esc(p.comp)}</b><span class="pteam">${esc(p.team)}</span></td><td class="hm">${tl(p.team)}</td><td class="n"><b>${p.goals}</b></td><td class="n">${p.motm}</td><td class="n">${p.yc}</td><td class="n">${p.rc}</td></tr>`).join('')}</tbody></table></div>`}
   ${(()=>{const mv=MOVES.filter(m=>m.name===name).sort((a,b)=>(a.date||'').localeCompare(b.date||''));return mv.length?`<h3 class="pf-s">Percurso</h3><div class="pf-mv">${mv.map(m=>`<div>${m.date?`<span class="tag">${esc(fmtDate(m.date))}</span>`:''}<span class="badge${/inscri/i.test(m.type)?'':' loan'}">${esc(m.type)}</span>${m.from?`${esc(m.from)} → `:''}${esc(m.to)}${m.tour?`<span class="tag">${esc(m.tour)}</span>`:''}</div>`).join('')}</div>`:''})()}
   <h3 class="pf-s">Prémios individuais</h3>${aw.length?`<div class="pf-aw">${aw.map(a=>`<span class="badge ok">🏆 ${esc(a)}</span>`).join('')}</div>`:'<p class="dlg-empty">Ainda sem prémios individuais registados.</p>'}`)}
 dlg.addEventListener('click',e=>{if(e.target===dlg||e.target.closest('[data-close]'))dlg.close()});
@@ -1369,10 +1386,10 @@ const PIN='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="c
 function nextPanel(){let t=nextTour();if(!t)return '';const tent=!!t.tentative;
   const d=tDate(t),hasTime=t.date&&t.date.length>10,url=mapUrl(t);
   const other=TOURNAMENTS.filter(o=>o.name!==t.name&&!o.tentative&&tDate(o)>Date.now()&&(o.esc==='Velha Guarda')===(ESC==='vet')).sort((a,b)=>tDate(a)-tDate(b))[0];
-  const when=d?(tent?'Prevista: ':'')+esc(fmtDate(t.date,{weekday:'long',day:'numeric',month:'long',year:'numeric'}))+(hasTime?' · '+d.toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'}):''):'Data por definir';
+  const when=d?(tent?'Prevista: ':'')+(t.when?esc(t.when):esc(fmtDate(t.date,{weekday:'long',day:'numeric',month:'long',year:'numeric'})))+(hasTime?' · '+d.toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'}):''):'Data por definir';
   return `<section class="panel nxt rise" aria-label="Próximo torneio"><div class="nx-top"><span class="kick"><i></i>Próximo torneio${t.esc?' · '+esc(t.esc):''}</span></div>
   <div class="nx-grid"><div class="nx-id"><div class="tlogo">${tlogo(t.logo)}</div><div><h3>${esc(t.name)}</h3><span class="tag">${when.charAt(0).toUpperCase()+when.slice(1)}</span>${tent?'<span class="badge" style="margin-left:6px">Sujeito a alteração</span>':''}</div></div>
-  ${d&&!tent?`<div class="cd" data-cd="${esc(t.date.length===10?t.date+'T09:00':t.date)}" role="timer" aria-label="Contagem decrescente">${['Dias','Horas','Min','Seg'].map(l=>`<div><b>--</b><span>${l}</span></div>`).join('')}</div>`:`<div class="cd tba"><div><b>${d?esc(fmtDate(t.date,{day:'numeric',month:'short'})):'Em breve'}</b><span>${d?'Data prevista':'Data por definir'}</span></div></div>`}
+  ${d&&!tent?`<div class="cd" data-cd="${esc(t.date.length===10?t.date+'T09:00':t.date)}" role="timer" aria-label="Contagem decrescente">${['Dias','Horas','Min','Seg'].map(l=>`<div><b>--</b><span>${l}</span></div>`).join('')}</div>`:`<div class="cd tba"><div><b>${d?(t.when?esc((t.when.match(/^\d+\s+ou\s+\d+/)||[''])[0]):esc(fmtDate(t.date,{day:'numeric',month:'short'}))):'Em breve'}</b><span>${d?(t.when?esc((t.when.match(/de\s+([a-zçã]+)/i)||['',''])[1])+' · prevista':'Data prevista'):'Data por definir'}</span></div></div>`}
   <div class="nx-loc">${url?`<div class="nx-map" aria-hidden="true"><svg viewBox="0 0 120 80"><path d="M0 55 L40 40 L70 52 L120 30" /><path d="M20 0 L35 80" /><path d="M80 0 L95 80" /><path d="M0 18 L120 24" /></svg><span>${PIN}</span></div>`:`<div class="nx-pin" aria-hidden="true">${PIN}</div>`}
   <div><b>${esc(t.venue||'Pavilhão por definir')}</b><span class="tag">${t.town?(t.venue?'':'Na ')+esc(t.town):'Localidade por definir'}</span>${url?`<a class="btn sm" href="${url}" target="_blank" rel="noopener">${PIN} Ver no mapa</a>`:''}</div></div></div>
   <div class="nx-foot">${other?`<span class="tag nx-also">A seguir: <b style="color:var(--ink)">${esc(other.name)}</b> · ${esc(fmtDate(other.date,{day:'numeric',month:'long'}))}${other.town?' · '+esc(other.town):''}</span>`:'<span></span>'}<button class="btn" data-go="jogos">Ver todos os torneios</button></div></section>`}
@@ -1625,7 +1642,7 @@ function applySheet(S){
   reset(TEAMS_DATA,TD);
   // Calendário de torneios
   TOURNAMENTS.forEach(t=>{const r=Object.values(TOUR).find(x=>x.Nome===t.name);if(!r)return;const d=isoDate(r.Data);if(d)t.date=d;
-    if(r['Pavilhão'])t.venue=r['Pavilhão'].replace(/^Pav\.\s*/,'Pavilhão ');if(r.Localidade)t.town=r.Localidade;if(/sujeit|provis|altera/i.test(r.Notas||''))t.tentative=true;
+    if(r['Pavilhão'])t.venue=r['Pavilhão'].replace(/^Pav\.\s*/,'Pavilhão ');if(r.Localidade)t.town=r.Localidade;if(/sujeit|provis|altera/i.test(r.Notas||''))t.tentative=true;{const al=(r.Notas||'').match(/\b\d{1,2}\s+ou\s+\d{1,2}\s+de\s+[a-zçã]+(\s+de\s+\d{4})?/i);t.when=al?al[0]:''}
     if(/termin|conclu/i.test(r.Estado||'')){t.status='Concluída';const c=Object.values(COMPS).find(c=>c.name===t.name);if(c)t.champ=c.champion}});
 }
 const dsrc=(txt)=>{const e=document.getElementById('datasrc');if(e)e.textContent=txt};
