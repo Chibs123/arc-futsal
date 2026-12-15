@@ -29,7 +29,7 @@
 <meta name="twitter:image" content="https://chibs123.github.io/arc-futsal/og-image.png">
 <meta name="claude:search" content="Proposta de design para o portal de futsal da ARC, época 2026, em tema escuro com as cores da base oficial (carvão e vermelho-coral), inspirado num placard de pavilhão. Mostra notícias, mercado, Taça Invernal, Taça da Linha, plantéis, ranking, estatísticas e calendário em separadores. Parecido com um portal desportivo de resultados ao vivo.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600&family=Allura&display=swap" rel="stylesheet">
 <style>
 /* VOICE: transmissão desportiva, noite de jogo no pavilhão.
    IDEA: o placard eletrónico e o piso do pavilhão.
@@ -590,6 +590,16 @@ tr:has([data-player]),.mini>div:has([data-player]){cursor:pointer}
  #dlg .dlg-empty{border-color:rgba(255,255,255,.18)}
 }
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){@media(max-width:700px){dialog#dlg{background:rgba(28,28,30,.96)}}}
+/* Assinatura no rodapé: escreve-se sozinha quando aparece no ecrã */
+footer .wrap{display:flow-root}
+.sig{float:right;font:400 34px/1 Allura,cursive;color:var(--soft);opacity:.75;white-space:nowrap;margin:-6px 0 0 16px;transition:opacity .3s,color .3s;clip-path:inset(0 100% 0 0)}
+.sig b{font-weight:400;color:var(--acc)}
+.sig-by{font-size:.55em}
+.sig:hover{opacity:1;color:var(--ink)}
+.sig.on{animation:sigw 1.8s ease-out .2s forwards}
+@keyframes sigw{to{clip-path:inset(0 0 0 0)}}
+@media(prefers-reduced-motion:reduce){.sig{clip-path:none}.sig.on{animation:none}}
+@media(max-width:700px){.sig{float:none;display:block;width:max-content;margin:12px 0 0 auto;font-size:30px}}
 </style>
 </head>
 <body>
@@ -619,7 +629,7 @@ tr:has([data-player]),.mini>div:has([data-player]){cursor:pointer}
   <section class="view" id="v-regulamento"></section>
 </main>
 <dialog id="dlg" aria-labelledby="dlg-t"><div class="dlg-in" id="dlg-c"></div></dialog>
-<footer><div class="wrap"><div class="flinks" role="navigation" aria-label="Mais"><button data-go="palmares">Palmarés</button><button data-go="sobre">Sobre a ARC</button><button data-go="devocionais">Devocionais</button></div>ARC · Associação Reino de Cristo — Portal de futsal. <span id="datasrc">A carregar os dados da folha da ARC…</span></div></footer>
+<footer><div class="wrap"><div class="flinks" role="navigation" aria-label="Mais"><button data-go="palmares">Palmarés</button><button data-go="sobre">Sobre a ARC</button><button data-go="devocionais">Devocionais</button></div>ARC · Associação Reino de Cristo — Portal de futsal. <span id="datasrc">A carregar os dados da folha da ARC…</span><span class="sig" role="img" aria-label="Site feito por Chibs"><span class="sig-by">By:</span> Chib<b>s</b></span></div></footer>
 <script>const RANKING_ARC = [
   { pos: 1, team: `Metamorfose`, pts: 1111.40, games: 11 },
   { pos: 2, team: `Arrifana/RM`, pts: 1045.51, games: 5 },
@@ -1659,6 +1669,10 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
  addEventListener('scroll',()=>{if(!tk)tk=requestAnimationFrame(upd)},{passive:true});
  addEventListener('resize',()=>{size();upd()});document.fonts&&document.fonts.ready.then(size);size();upd();
 })();
+</script>
+<script>
+(()=>{const g=document.querySelector('.sig');if(!g)return;if(!('IntersectionObserver' in window)){g.classList.add('on');return}
+ const o=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){g.classList.add('on');o.disconnect()}},{threshold:.5});o.observe(g.closest('footer')||g)})();
 </script>
 <script>if('serviceWorker' in navigator&&location.hostname==='chibs123.github.io'){addEventListener('load',()=>navigator.serviceWorker.register('/arc-futsal/sw.js',{scope:'/arc-futsal/'}).catch(()=>{}))}</script>
 </body>
