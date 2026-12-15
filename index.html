@@ -1608,7 +1608,7 @@ function applySheet(S){
   reset(TEAMS_DATA,TD);
   // Calendário de torneios
   TOURNAMENTS.forEach(t=>{const r=Object.values(TOUR).find(x=>x.Nome===t.name);if(!r)return;const d=isoDate(r.Data);if(d)t.date=d;
-    if(r['Pavilhão'])t.venue=r['Pavilhão'].replace(/^Pav\.\s*/,'Pavilhão ');if(r.Localidade)t.town=r.Localidade;
+    if(r['Pavilhão'])t.venue=r['Pavilhão'].replace(/^Pav\.\s*/,'Pavilhão ');if(r.Localidade)t.town=r.Localidade;if(/sujeit|provis|altera/i.test(r.Notas||''))t.tentative=true;
     if(/termin|conclu/i.test(r.Estado||'')){t.status='Concluída';const c=Object.values(COMPS).find(c=>c.name===t.name);if(c)t.champ=c.champion}});
 }
 const dsrc=(txt)=>{const e=document.getElementById('datasrc');if(e)e.textContent=txt};
