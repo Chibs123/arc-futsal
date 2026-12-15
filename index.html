@@ -509,7 +509,10 @@ button,a,[data-player],[data-team],[data-news],[data-go],select{touch-action:man
  .tr-row:hover h3{color:var(--acc)}
  /* 7) coluna lateral das equipas */
  .tside{align-content:start}
+ /* 6) coluna da direita acompanha o scroll: desce normalmente e prende-se quando chega ao fim (ou ao topo, se couber no ecrã) */
+ .grid>aside{position:sticky;align-self:start;top:min(calc(var(--hs,86px) + 16px),calc(100vh - var(--ah,0px) - 16px))}
 }
+
 @media(min-width:1400px){.navlogo{left:calc((100% - 1400px)/2 + max(3vw,14px))}}
 @media(max-width:700px){.dsk{display:none!important}}
 </style>
@@ -1158,7 +1161,7 @@ function calPanel(list,title){return panel(title,'Datas e locais',`<div class="t
  <div class="tr-meta"><span>${ICAL}<span>${t.date?`${t.tentative?'Prevista: ':''}${esc(fmtDate(t.date,{weekday:'short',day:'numeric',month:'short',year:'numeric'}))}`:'Data por definir'}</span></span>
  <span>${IPIN}<span>${t.venue||t.town?esc([t.venue||'Pavilhão por definir',t.town].filter(Boolean).join(' · ')):'Local por definir'}${t.venue?` · <a class="mlink" href="${mapUrl(t)}" target="_blank" rel="noopener">mapa</a>`:''}</span></span>
  ${t.champ?`<span>${ICUP}<span>Campeão: <b>${esc(t.champ)}</b></span></span>`:''}</div></div>${t.go?`<div class="tr-side"><button class="btn sm" data-go="${t.go}">Ver torneio</button></div>`:''}</div>`).join('')}</div>${list.some(t=>!t.date)?`<p class="note pb" style="margin:0">${list.filter(t=>!t.date).map(t=>esc(t.name)).join(', ')}: ainda sem data nem pavilhão.</p>`:''}`,true)}
-function renderCal(){$('#v-jogos').innerHTML=`<div class="stack">${calPanel(TOURNAMENTS.filter(t=>t.esc!=='Velha Guarda'),`Torneios de Seniores · época ${SL()}`)}${panel('Palmarés','',`<p class="pb" style="margin:0;color:var(--soft)">Campeões, pódios e prémios individuais de todas as épocas. <button class="btn sm" data-go="palmares">Ver palmarés</button></p>`)}${panel('Também na ARC','',`<p class="pb" style="margin:0;color:var(--soft)">As Taças Velha Guarda 1 e 2 são de Veteranos. <button class="btn sm" data-esc="vet">Ver Veteranos</button></p>`)}</div>`
+function renderCal(){$('#v-jogos').innerHTML=`<div class="stack">${calPanel(TOURNAMENTS.filter(t=>t.esc!=='Velha Guarda'),`Torneios de Seniores · época ${SL()}`)}<div class="two">${panel('Palmarés','',`<p class="pb" style="margin:0;color:var(--soft)">Campeões, pódios e prémios individuais de todas as épocas. <button class="btn sm" data-go="palmares">Ver palmarés</button></p>`)}${panel('Também na ARC','',`<p class="pb" style="margin:0;color:var(--soft)">As Taças Velha Guarda 1 e 2 são de Veteranos. <button class="btn sm" data-esc="vet">Ver Veteranos</button></p>`)}</div></div>`
 }
 
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches,MQ=matchMedia('(max-width:700px)');
@@ -1568,7 +1571,9 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
  b.onclick=()=>scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
  const MQ=matchMedia('(min-width:701px)');let st=null,tk=0;
  const size=()=>hd.style.setProperty('--bh',br.offsetHeight+'px');
- const upd=()=>{tk=0;const s=MQ.matches&&scrollY>br.offsetHeight-2;if(s!==st){st=s;hd.classList.toggle('stuck',s);b.tabIndex=s?0:-1;if(typeof moveInd==='function')moveInd()}};
+ const upd=()=>{tk=0;const r=document.documentElement;r.style.setProperty('--hs',(hd.offsetHeight-br.offsetHeight)+'px');
+  document.querySelectorAll('.view.on .grid>aside').forEach(a=>a.style.setProperty('--ah',a.offsetHeight+'px'));
+  const s=MQ.matches&&scrollY>br.offsetHeight-2;if(s!==st){st=s;hd.classList.toggle('stuck',s);b.tabIndex=s?0:-1;if(typeof moveInd==='function')moveInd()}};
  addEventListener('scroll',()=>{if(!tk)tk=requestAnimationFrame(upd)},{passive:true});
  addEventListener('resize',()=>{size();upd()});document.fonts&&document.fonts.ready.then(size);size();upd();
 })();
