@@ -1115,9 +1115,11 @@ const standings=(g,rows)=>panel(`Grupo ${g}`,'Top 2 apuram',`<div class="scroll"
 const bracket=(k)=>{const ff=matchesOf(k,'FF');const sf=ff.filter(m=>m.round.startsWith('Meia'));const fin=ff.find(m=>m.isFinal);const third=ff.find(m=>m.round.startsWith('3'));return `<div class="bracket"><div class="col"><h4>Meias-finais</h4>${sf.map(match).join('')}</div><div class="col"><h4>Final</h4>${match(fin)}</div><div class="col"><h4>3.º / 4.º lugar</h4>${match(third)}</div></div>`};
 const pb=(n,inner)=>`<button class="plink" data-player="${esc(n)}">${inner||esc(n)}</button>`;
 // Foto do jogador: fotos/CÓDIGO.jpg no site (ex.: fotos/PAR-07.jpg). Sem ficheiro, fica a silhueta cinzenta.
+// Ao substituir fotos, subir PHOTO_V para os browsers não mostrarem a versão antiga
+const PHOTO_V='2';
 const NOPHOTO=new Set();
 const PSIL='<svg viewBox="0 0 40 40" fill="currentColor" aria-hidden="true"><circle cx="20" cy="15" r="8"/><path d="M4 40c0-9 7-15 16-15s16 6 16 15z"/></svg>';
-const avatar=(name,team,cls='')=>{const code=PCODE[name];return `<span class="pav ${cls}">${PSIL}${code&&!NOPHOTO.has(code)?`<img src="fotos/${esc(code)}.jpg" alt="" loading="lazy" onload="this.style.opacity=1" onerror="NOPHOTO.add('${esc(code)}');this.remove()">`:''}</span>`};
+const avatar=(name,team,cls='')=>{const code=PCODE[name];return `<span class="pav ${cls}">${PSIL}${code&&!NOPHOTO.has(code)?`<img src="fotos/${esc(code)}.jpg?v=${PHOTO_V}" alt="" loading="lazy" onload="this.style.opacity=1" onerror="NOPHOTO.add('${esc(code)}');this.remove()">`:''}</span>`};
 window.NOPHOTO=NOPHOTO;
 const pc=(p)=>`<td><span class="pcell">${avatar(p.name,p.team)}<span>${pb(p.name,`<b>${esc(p.name)}</b>`)}<span class="pteam">${esc(p.team)}</span></span></span></td><td class="hm">${tl(p.team)}</td>`;
 const moreBtn=(n,lim)=>n>lim?`<div class="pb" style="padding-top:0"><button class="btn" data-expand>Ver todos (${n})</button></div>`:'';
