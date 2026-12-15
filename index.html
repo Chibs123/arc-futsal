@@ -294,7 +294,8 @@ nav svg,nav .sh{display:none}
 
 /* fichas (jogador, notícia) */
 .plink{all:unset;cursor:pointer;display:inline;border-radius:4px}.plink b{transition:color .15s}
-.plink:hover b{color:var(--acc)}.plinkdialog#dlg{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:0;width:min(680px,calc(100vw - 24px));max-height:calc(100dvh - 40px);box-shadow:0 30px 80px #000a}
+.plink:hover b{color:var(--acc)}
+dialog#dlg{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:0;width:min(680px,calc(100vw - 24px));max-height:calc(100dvh - 40px);box-shadow:0 30px 80px #000a}
 dialog#dlg::backdrop{background:#000b;backdrop-filter:blur(3px)}
 dialog#dlg[open]{animation:dlgin .28s cubic-bezier(.2,.9,.3,1.15)}@keyframes dlgin{from{opacity:0;transform:translateY(18px) scale(.97)}}
 .dlg-in{position:relative;padding:24px;overflow:auto;max-height:calc(100dvh - 42px)}
@@ -528,6 +529,64 @@ button,a,[data-player],[data-team],[data-news],[data-go],select{touch-action:man
 /* Destaque: o texto fica curto (4 linhas no telemóvel, 6 no PC); o resto lê-se em "Ler notícia" */
 .hero>p:not(.ndate){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:6;line-clamp:6;overflow:hidden}
 @media(max-width:700px){.hero>p:not(.ndate){-webkit-line-clamp:4;line-clamp:4}}
+</style>
+<style id="pf2">
+/* ---- Ficha do jogador ---- */
+.pf-h{position:relative;display:flex;gap:18px;align-items:center;margin:0;padding:24px 22px 20px;background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 22%,var(--panel)),var(--panel) 70%);border-bottom:1px solid var(--line);overflow:hidden;border-radius:14px;border:1px solid var(--line)}
+.pf-num{position:absolute;right:56px;top:50%;transform:translateY(-50%);font:800 150px/1 "Barlow Condensed";color:var(--ink);opacity:.07;pointer-events:none;letter-spacing:-.02em}
+.pf-ph .pav.big{width:104px;height:104px;border-radius:50%;box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 70%,transparent),0 10px 30px #0008;background:#e9eaec}
+.pf-ph>span:last-child{right:-4px;bottom:-4px}
+.pf-id{min-width:0;margin-right:44px}
+dialog#dlg,dialog#dlg:focus,dialog#dlg:focus-visible{outline:none}
+.dlg-x{z-index:3}
+.pf-team{white-space:nowrap;max-width:100%}
+.pf-h .dlg-h{margin:0 0 8px;font-size:32px}
+.pf-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.pf-chips span{font-size:13px;padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--ink) 9%,transparent);color:var(--soft)}
+.pf-team{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--btn);color:var(--ink);border-radius:999px;padding:5px 14px 5px 5px;font:600 15px inherit;cursor:pointer}
+.pf-team>span:first-child{width:26px;height:26px}
+.pf-team small{color:var(--acc);font-size:13px}
+.pf-tiles{gap:10px;margin:18px 0 4px}
+.pf-t{border-top:0;position:relative;overflow:hidden;padding:14px 8px 12px}
+.pf-t::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--dim)}
+.pf-t.g::before{background:var(--acc)}.pf-t.m::before{background:var(--win)}.pf-t.y::before{background:var(--acc2)}.pf-t.r::before{background:#e53935}
+.pf-t b{font-size:34px}
+.pf-aw .badge{font-size:14px;padding:6px 12px}
+/* linhas que abrem um jogador */
+tr:has([data-player]),.mini>div:has([data-player]){cursor:pointer}
+@media(hover:hover){tr:has([data-player]):hover td{background:color-mix(in srgb,var(--ink) 4%,transparent)}}
+@media(max-width:700px){
+ .pf-h{padding:18px 14px 14px;gap:14px}
+ .pf-team small{display:none}.pf-team{padding-right:12px}
+ .dlg-empty{font-size:14px;padding:10px}
+ .pf-num{font-size:110px;right:52px}
+ .pf-ph .pav.big{width:72px;height:72px}
+ .pf-ph>span:last-child{width:28px;height:28px}
+ .pf-h .dlg-h{font-size:24px;margin-bottom:6px}
+ .pf-id{margin-right:36px}
+ .pf-chips{margin-bottom:10px}.pf-chips span{font-size:12px;padding:2px 8px}
+ .pf-team{font-size:14px}
+ .pf-tiles{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:14px}
+ .pf-t{padding:10px 4px 8px;border-radius:10px}
+ .pf-t b{font-size:26px}.pf-t span{font-size:11px}
+ .pf-s{font-size:17px;margin:16px 0 6px}
+ #dlg .pf-s+.scroll td,#dlg .pf-s+.scroll th{padding-top:8px;padding-bottom:8px}
+}
+/* Telemóvel: fichas em vidro, como o menu e a folha das Taças */
+@media(max-width:700px){
+ dialog#dlg{margin:auto 12px calc(12px + env(safe-area-inset-bottom));width:calc(100vw - 24px);max-width:calc(100vw - 24px);border-radius:26px;max-height:calc(100dvh - 60px);overflow:hidden;
+  border:1px solid rgba(255,255,255,.16);background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.04)),rgba(28,28,30,.55);
+  backdrop-filter:blur(22px) saturate(190%);-webkit-backdrop-filter:blur(22px) saturate(190%);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 16px 40px rgba(0,0,0,.6)}
+ dialog#dlg::backdrop{background:rgba(0,0,0,.35);backdrop-filter:none}
+ #dlg .dlg-in{max-height:calc(100dvh - 62px)}
+ #dlg .dlg-x{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.16);border-radius:50%;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+ #dlg .pf-h{background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 26%,transparent),rgba(255,255,255,.04) 70%);border-color:rgba(255,255,255,.14);border-radius:20px;box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+ #dlg .pf-chips span,#dlg .pf-team{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.14)}
+ #dlg .pf-t{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12);border-radius:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+ #dlg table,#dlg th,#dlg td{background:transparent}
+ #dlg .dlg-empty{border-color:rgba(255,255,255,.18)}
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){@media(max-width:700px){dialog#dlg{background:rgba(28,28,30,.96)}}}
 </style>
 </head>
 <body>
@@ -1264,14 +1323,16 @@ function openDlg(html){dlgC.innerHTML=closeBtn+html;dlgC.scrollTop=0;if(!dlg.ope
 const byline=(n,o)=>[n.date?esc(fmtDate(n.date,o)):'',n.author?'Por '+esc(n.author):''].filter(Boolean).join(' · ');
 function openNews(i){const n=ALLNEWS[i];
   openDlg(`<span class="kick"><i></i>${esc(n.tag)}</span><h2 id="dlg-t" class="dlg-h">${esc(n.title)}</h2>${byline(n)?`<p class="ndate" style="margin:0 0 8px">${byline(n,{day:'numeric',month:'long',year:'numeric'})}</p>`:''}${nimg(n)}${n.home?`<div class="board sm"><div class="t">${tl(n.home)}</div><div class="digits">${esc(n.score)}</div><div class="t r">${tl(n.away)}</div></div>`:''}<div class="dlg-body">${(s=>s.length>3&&s.every(x=>x.includes(': ')))(n.body.replace(/\.$/,'').split('. '))?'<ul>'+n.body.replace(/\.$/,'').split('. ').map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>':`<p>${esc(n.body)}</p>`}</div><div class="btns">${newsLinks(n,true)}<button class="btn" data-close>Fechar</button></div>`)}
+// Linha com um só jogador (tabelas, listas Top 5): carregar em qualquer ponto da linha abre a ficha
+function rowPlayer(t){if(t.closest('a,button,select,input,[data-team],[data-go],[data-news]'))return null;const r=t.closest('tr,.mini>div');if(!r)return null;const ps=r.querySelectorAll('[data-player]');return ps.length===1?ps[0]:null}
 function openPlayer(name){
   const st=PLAYER_STATS.filter(p=>p.name===name);
   let ath=null,ateam=null;for(const t of TEAMS_ORDER){const a=(TEAMS_DATA[t]?.athletes||[]).find(a=>a.name===name);if(a){ath=a;ateam=t;break}}
   const team=ateam||st[0]?.team||'';
   const sum=k=>st.reduce((s,p)=>s+p[k],0);
   const aw=AWARDS[name]||[];
-  const tiles=[['Golos',sum('goals'),'g'],['MVP (MoTM)',sum('motm'),'m'],['Amarelos',sum('yc'),'y'],['Vermelhos',sum('rc'),'r']];
-  openDlg(`<div class="pf-h"><span class="pf-ph">${avatar(name,team,'big')}${team?crest(team):''}</span><div><span class="tag">${ath?`${ath.num?'N.º '+esc(ath.num)+' · ':''}${esc(ath.pos||'')}${ath.elig?' · '+esc(ath.elig.replace('Principal','Seniores')):''}`:'Jogador'}</span><h2 id="dlg-t" class="dlg-h">${esc(name)}</h2>${team?`<button class="btn sm" data-team="${esc(team)}">${esc(team)} · ver plantel</button>`:''}</div></div>
+  const tiles=[['Golos',sum('goals'),'g'],['MVP',sum('motm'),'m'],['Amarelos',sum('yc'),'y'],['Vermelhos',sum('rc'),'r']];
+  openDlg(`<div class="pf-h">${ath&&ath.num?`<span class="pf-num" aria-hidden="true">${esc(ath.num)}</span>`:''}<span class="pf-ph">${avatar(name,team,'big')}${team?crest(team):''}</span><div class="pf-id"><h2 id="dlg-t" class="dlg-h">${esc(name)}</h2><div class="pf-chips">${ath?[ath.num?'N.º '+esc(ath.num):'',esc(ath.pos||''),ath.elig?esc(ath.elig.replace('Principal','Seniores')):''].filter(Boolean).map(c=>`<span>${c}</span>`).join(''):'<span>Jogador</span>'}</div>${team?`<button class="pf-team" data-team="${esc(team)}">${crest(team)}<span>${esc(team)}</span><small>Ver plantel ›</small></button>`:''}</div></div>
   <div class="pf-tiles">${tiles.map(([l,v,c])=>`<div class="pf-t ${c}"><b data-n="${v}" data-f="int">${v}</b><span>${l}</span></div>`).join('')}</div>
   <h3 class="pf-s">Por torneio</h3>${`<div class="scroll"><table><thead><tr><th>Torneio</th><th class="hm">Equipa</th><th class="n">Golos</th><th class="n">MVP</th><th class="n">CA</th><th class="n">CV</th></tr></thead><tbody>${[['Taça da Linha','linha'],['Taça Invernal','invernal']].flatMap(([c,k])=>{const rows=st.filter(p=>p.comp===c);if(rows.length)return rows.map(p=>`<tr><td><b>${esc(p.comp)}</b><span class="pteam">${esc(p.team)}</span></td><td class="hm">${tl(p.team)}</td><td class="n"><b>${p.goals}</b></td><td class="n">${p.motm}</td><td class="n">${p.yc}</td><td class="n">${p.rc}</td></tr>`);const why=ath&&!ath[k]?'Não inscrito neste torneio':'Sem golos, MVP nem cartões';return [`<tr class="nodata"><td><b>${esc(c)}</b><span class="pteam">${esc(why)}</span></td><td class="hm">${team?tl(team):''}</td><td class="n" colspan="4" style="color:var(--mut)">Sem dados</td></tr>`]}).join('')}${st.filter(p=>p.comp!=='Taça da Linha'&&p.comp!=='Taça Invernal').map(p=>`<tr><td><b>${esc(p.comp)}</b><span class="pteam">${esc(p.team)}</span></td><td class="hm">${tl(p.team)}</td><td class="n"><b>${p.goals}</b></td><td class="n">${p.motm}</td><td class="n">${p.yc}</td><td class="n">${p.rc}</td></tr>`).join('')}</tbody></table></div>`}
   ${(()=>{const mv=MOVES.filter(m=>m.name===name).sort((a,b)=>(a.date||'').localeCompare(b.date||''));return mv.length?`<h3 class="pf-s">Percurso</h3><div class="pf-mv">${mv.map(m=>`<div>${m.date?`<span class="tag">${esc(fmtDate(m.date))}</span>`:''}<span class="badge${/inscri/i.test(m.type)?'':' loan'}">${esc(m.type)}</span>${m.from?`${esc(m.from)} → `:''}${esc(m.to)}${m.tour?`<span class="tag">${esc(m.tour)}</span>`:''}</div>`).join('')}</div>`:''})()}
@@ -1421,7 +1482,7 @@ document.addEventListener('click',e=>{
   const es=e.target.closest('[data-esc]');if(es){const onDev=location.hash==='#devocionais';if(es.dataset.esc!==ESC){ESC=es.dataset.esc;try{localStorage.setItem('arc-esc',ESC)}catch(_){}renderAll()}if(onDev){location.hash='noticias';show('noticias');scrollTo(0,0)}else{show(location.hash.slice(1));if(!es.closest('header'))scrollTo(0,0)}return}
   const dv=e.target.closest('[data-devo]');if(dv){openDevo(+dv.dataset.devo);return}
   const nw=e.target.closest('[data-news]');if(nw){openNews(+nw.dataset.news);return}
-  const pl=e.target.closest('[data-player]');if(pl){openPlayer(pl.dataset.player);return}
+  const pl=e.target.closest('[data-player]')||rowPlayer(e.target);if(pl){openPlayer(pl.dataset.player);return}
   const ts=e.target.closest('[data-tsort]');if(ts){const k=ts.dataset.tsort;tsort=tsort.k===k?{k,d:-tsort.d}:{k,d:-1};const sy=scrollY;renderRanking();scrollTo(0,sy);return}
   if(dlg.open&&(e.target.closest('[data-go]')||e.target.closest('[data-team]')))dlg.close();
   const ps=e.target.closest('[data-pscroll]');if(ps){const c=document.getElementById('pills');c.scrollBy({left:+ps.dataset.pscroll*c.clientWidth*.8,behavior:RM?'auto':'smooth'});return}
