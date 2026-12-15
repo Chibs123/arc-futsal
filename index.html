@@ -513,7 +513,17 @@ button,a,[data-player],[data-team],[data-news],[data-go],select{touch-action:man
  .grid>aside{position:sticky;align-self:start;top:min(calc(var(--hs,86px) + 16px),calc(100vh - var(--ah,0px) - 16px))}
 }
 
-@media(min-width:1400px){.navlogo{left:calc((100% - 1400px)/2 + max(3vw,14px))}}
+/* 5) destaque da página inicial: título e texto à esquerda, placard à direita */
+@media(min-width:1100px){
+ .hero:has(.board){display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);column-gap:clamp(24px,3vw,40px);align-content:start}
+ .hero:has(.board)>*{grid-column:1}
+ .hero:has(.board)>svg.court{grid-column:auto}
+ .hero:has(.board)>.board{grid-column:2;grid-row:1/span 8;align-self:center;grid-template-columns:1fr;justify-items:center;text-align:center;gap:14px;padding:24px 18px}
+ .hero:has(.board) .board .t,.hero:has(.board) .board .t.r{align-items:center;text-align:center}
+ .hero:has(.board) .board .t>button,.hero:has(.board) .board .t>a{flex-direction:column}
+ .hero:has(.board) h2{font-size:clamp(28px,2.7vw,40px);max-width:none}
+ .hero:has(.board) .digits{font-size:clamp(72px,7vw,110px)}
+}@media(min-width:1400px){.navlogo{left:calc((100% - 1400px)/2 + max(3vw,14px))}}
 @media(max-width:700px){.dsk{display:none!important}}
 </style>
 </head>
