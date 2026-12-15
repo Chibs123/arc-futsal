@@ -1388,7 +1388,7 @@ function parseCSV(t){const rows=[];let row=[],f='',q=false;for(let i=0;i<t.lengt
   const h=(rows.shift()||[]).map(s=>s.trim());
   return rows.filter(r=>r.some(v=>v.trim()!=='')).map(r=>Object.fromEntries(h.map((k,i)=>[k,(r[i]||'').trim()])))}
 // Leitura pelo Apps Script da folha (a folha pode ficar privada). Se SCRIPT_URL estiver vazio ou falhar, usa a leitura direta (gviz).
-const SCRIPT_URL='';
+const SCRIPT_URL='https://script.google.com/macros/s/AKfycbwATFe7Z96QhmHQhtQBP9cbDY4JZFwSKwuENr27KU5wEw5WzLWam2WxGxVxFgumEB8R9g/exec';
 let dataVia='';
 const readScript=()=>fetch(SCRIPT_URL+(SCRIPT_URL.includes('?')?'&':'?')+'_='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('Script '+r.status);return r.json()}).then(j=>{if(!j||!j.ok||!j.tabs)throw new Error('Script sem dados');return SHEET_TABS.map(n=>{const t=j.tabs[n];if(t==null)throw new Error('Falta o separador '+n);return t})});
 const readGviz=()=>Promise.all(SHEET_TABS.map(sheetTab));
