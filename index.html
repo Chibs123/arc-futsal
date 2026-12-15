@@ -1225,15 +1225,15 @@ function renderStats(){
 const TOURNAMENTS=[
  {name:'Taça da Linha 2026',logo:'linha',go:'linha',status:'Concluída',champ:'Arrifana/RM',esc:'Seniores',date:'2026-09-26',venue:'Pavilhão Desportivo Vieira da Silva',town:'Carnaxide'},
  {name:'Taça Invernal 2026',logo:'invernal',go:'invernal',status:'Concluída',champ:'Metamorfose',esc:'Seniores',date:'2026-11-28',venue:'Pavilhão Liga dos Amigos de Covas de Ferro',town:'Covas de Ferro'},
- {name:'Taça Oeste',esc:'Seniores',town:'Marinha',next:true},
- {name:'Taça Velha Guarda 1',logo:'velha',esc:'Velha Guarda',next:true,tentative:true,date:'2027-01-16',venue:'Pavilhão Liga dos Amigos de Covas de Ferro',town:'Covas de Ferro'},
- {name:'Taça Velha Guarda 2',logo:'velha',esc:'Velha Guarda',tentative:true,date:'2027-04-17',venue:'Pavilhão Liga dos Amigos de Covas de Ferro',town:'Covas de Ferro'},
+ {name:'Taça Oeste',esc:'Seniores',town:'Marinha'},
+ {name:'Taça Velha Guarda 1',logo:'velha',esc:'Velha Guarda',date:'2027-01-16',venue:'Pavilhão Liga dos Amigos de Covas de Ferro',town:'Covas de Ferro'},
+ {name:'Taça Velha Guarda 2',logo:'velha',esc:'Velha Guarda',date:'2027-04-17',venue:'Pavilhão Liga dos Amigos de Covas de Ferro',town:'Covas de Ferro'},
  {name:'Taça à Ribatejo',logo:'ribatejo'},{name:'Supertaça'}];
 const fmtDate=(d,o)=>d?new Date(d.length===10?d+'T12:00':d).toLocaleDateString('pt-PT',o||{day:'numeric',month:'short',year:'numeric'}).replace(/\./g,''):'';
 const tDate=t=>t.date?new Date(t.date.length===10?t.date+'T09:00':t.date):null;
 const mapUrl=t=>t.venue?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([t.address,t.venue,t.town].filter(Boolean).join(', ')):'';
 const ICAL='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M9 3v5M15 3v5"/></svg>',IPIN='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',ICUP='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg>';
-const tStatus=t=>t.status?`<span class="badge ok">${esc(t.status)}</span>`:t.next?'<span class="badge loan">Próximo</span>':t.tentative?'<span class="badge">Por confirmar</span>':t.date?'<span class="badge">Agendado</span>':'<span class="badge">Por anunciar</span>';
+const tStatus=t=>t.status?`<span class="badge ok">${esc(t.status)}</span>`:t===nextTour()?'<span class="badge loan">Próximo</span>':t.tentative?'<span class="badge">Por confirmar</span>':t.date?'<span class="badge">Agendado</span>':'<span class="badge">Por anunciar</span>';
 function calPanel(list,title){return panel(title,'Datas e locais',`<div class="tourn">${list.map(t=>`<div class="tr-row"><div class="tlogo">${tlogo(t.logo)}</div><div class="tr-main"><div class="tr-h"><h3>${esc(t.name)}</h3>${tStatus(t)}</div>
  <div class="tr-meta"><span>${ICAL}<span>${t.date?`${t.tentative?'Prevista: ':''}${esc(fmtDate(t.date,{weekday:'short',day:'numeric',month:'short',year:'numeric'}))}`:'Data por definir'}</span></span>
  <span>${IPIN}<span>${t.venue||t.town?esc([t.venue||'Pavilhão por definir',t.town].filter(Boolean).join(' · ')):'Local por definir'}${t.venue?` · <a class="mlink" href="${mapUrl(t)}" target="_blank" rel="noopener">mapa</a>`:''}</span></span>
@@ -1345,17 +1345,20 @@ function openPlayer(name){
 dlg.addEventListener('click',e=>{if(e.target===dlg||e.target.closest('[data-close]'))dlg.close()});
 
 // ---- Próximo torneio (template: preencher date 'AAAA-MM-DDTHH:MM', venue, town, address em TOURNAMENTS) ----
-function nextTour(){const now=Date.now();
-  const E=ESC==='vet'?'Velha Guarda':'Seniores';const forced=TOURNAMENTS.find(t=>t.next&&!t.status&&t.esc===E);if(forced)return forced;
-  return TOURNAMENTS.filter(t=>tDate(t)>now&&t.esc===E).sort((a,b)=>tDate(a)-tDate(b))[0]||TOURNAMENTS.filter(t=>tDate(t)>now).sort((a,b)=>tDate(a)-tDate(b))[0]||null}
+// Próximo torneio do escalão escolhido: primeiro o mais próximo com data confirmada,
+// depois o mais próximo com data prevista, por fim o primeiro ainda sem data.
+function nextTour(){const now=Date.now(),vet=ESC==='vet';
+  const L=TOURNAMENTS.filter(t=>!t.status&&((t.esc==='Velha Guarda')===vet));
+  const fut=L.filter(t=>tDate(t)>now).sort((a,b)=>tDate(a)-tDate(b));
+  return fut.find(t=>!t.tentative)||fut[0]||L.find(t=>!t.date)||null}
 const PIN='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
-function nextPanel(){let t=nextTour();if(!t)return '';if(t.tentative)t={...t,date:'',venue:'',town:''};
+function nextPanel(){let t=nextTour();if(!t)return '';const tent=!!t.tentative;
   const d=tDate(t),hasTime=t.date&&t.date.length>10,url=mapUrl(t);
   const other=TOURNAMENTS.filter(o=>o.name!==t.name&&!o.tentative&&tDate(o)>Date.now()&&(o.esc==='Velha Guarda')===(ESC==='vet')).sort((a,b)=>tDate(a)-tDate(b))[0];
-  const when=d?esc(fmtDate(t.date,{weekday:'long',day:'numeric',month:'long',year:'numeric'}))+(hasTime?' · '+d.toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'}):''):'Data por definir';
+  const when=d?(tent?'Prevista: ':'')+esc(fmtDate(t.date,{weekday:'long',day:'numeric',month:'long',year:'numeric'}))+(hasTime?' · '+d.toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'}):''):'Data por definir';
   return `<section class="panel nxt rise" aria-label="Próximo torneio"><div class="nx-top"><span class="kick"><i></i>Próximo torneio${t.esc?' · '+esc(t.esc):''}</span></div>
-  <div class="nx-grid"><div class="nx-id"><div class="tlogo">${tlogo(t.logo)}</div><div><h3>${esc(t.name)}</h3><span class="tag">${when.charAt(0).toUpperCase()+when.slice(1)}</span></div></div>
-  ${d?`<div class="cd" data-cd="${esc(t.date.length===10?t.date+'T09:00':t.date)}" role="timer" aria-label="Contagem decrescente">${['Dias','Horas','Min','Seg'].map(l=>`<div><b>--</b><span>${l}</span></div>`).join('')}</div>`:`<div class="cd tba"><div><b>Em breve</b><span>Data por definir</span></div></div>`}
+  <div class="nx-grid"><div class="nx-id"><div class="tlogo">${tlogo(t.logo)}</div><div><h3>${esc(t.name)}</h3><span class="tag">${when.charAt(0).toUpperCase()+when.slice(1)}</span>${tent?'<span class="badge" style="margin-left:6px">Sujeito a alteração</span>':''}</div></div>
+  ${d&&!tent?`<div class="cd" data-cd="${esc(t.date.length===10?t.date+'T09:00':t.date)}" role="timer" aria-label="Contagem decrescente">${['Dias','Horas','Min','Seg'].map(l=>`<div><b>--</b><span>${l}</span></div>`).join('')}</div>`:`<div class="cd tba"><div><b>${d?esc(fmtDate(t.date,{day:'numeric',month:'short'})):'Em breve'}</b><span>${d?'Data prevista':'Data por definir'}</span></div></div>`}
   <div class="nx-loc">${url?`<div class="nx-map" aria-hidden="true"><svg viewBox="0 0 120 80"><path d="M0 55 L40 40 L70 52 L120 30" /><path d="M20 0 L35 80" /><path d="M80 0 L95 80" /><path d="M0 18 L120 24" /></svg><span>${PIN}</span></div>`:`<div class="nx-pin" aria-hidden="true">${PIN}</div>`}
   <div><b>${esc(t.venue||'Pavilhão por definir')}</b><span class="tag">${t.town?(t.venue?'':'Na ')+esc(t.town):'Localidade por definir'}</span>${url?`<a class="btn sm" href="${url}" target="_blank" rel="noopener">${PIN} Ver no mapa</a>`:''}</div></div></div>
   <div class="nx-foot">${other?`<span class="tag nx-also">A seguir: <b style="color:var(--ink)">${esc(other.name)}</b> · ${esc(fmtDate(other.date,{day:'numeric',month:'long'}))}${other.town?' · '+esc(other.town):''}</span>`:'<span></span>'}<button class="btn" data-go="jogos">Ver todos os torneios</button></div></section>`}
