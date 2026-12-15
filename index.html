@@ -591,15 +591,15 @@ tr:has([data-player]),.mini>div:has([data-player]){cursor:pointer}
 }
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){@media(max-width:700px){dialog#dlg{background:rgba(28,28,30,.96)}}}
 /* Assinatura no rodapé: escreve-se sozinha quando aparece no ecrã */
-footer .wrap{display:flow-root}
-.sig{float:right;font:400 34px/1 Allura,cursive;color:var(--soft);opacity:.75;white-space:nowrap;margin:-6px 0 0 16px;transition:opacity .3s,color .3s;clip-path:inset(0 100% 0 0)}
-.sig b{font-weight:400;color:var(--acc)}
+footer .wrap{display:flow-root;position:relative}
+.sig{float:right;font:400 34px/1 Allura,cursive;color:var(--soft);opacity:.75;white-space:nowrap;margin:-6px 0 0 16px;transition:opacity .3s,color .3s;clip-path:inset(-24px 100% -24px -24px);text-shadow:0 0 10px rgba(255,255,255,.28)}
+.sig b{font-weight:400;color:var(--acc);text-shadow:0 0 10px color-mix(in srgb,var(--acc) 65%,transparent)}
 .sig-by{font-size:.55em}
-.sig:hover{opacity:1;color:var(--ink)}
+.sig:hover{opacity:1;color:var(--ink);text-shadow:0 0 14px rgba(255,255,255,.4)}
 .sig.on{animation:sigw 1.8s ease-out .2s forwards}
-@keyframes sigw{to{clip-path:inset(0 0 0 0)}}
+@keyframes sigw{to{clip-path:inset(-24px -24px -24px -24px)}}
 @media(prefers-reduced-motion:reduce){.sig{clip-path:none}.sig.on{animation:none}}
-@media(max-width:700px){.sig{float:none;display:block;width:max-content;margin:12px 0 0 auto;font-size:30px}}
+@media(max-width:700px){.sig{float:none;position:absolute;right:max(3vw,14px);top:6px;margin:0;font-size:30px}}
 </style>
 </head>
 <body>
