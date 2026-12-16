@@ -563,6 +563,9 @@ dialog#dlg,dialog#dlg:focus,dialog#dlg:focus-visible{outline:none}
 @media(max-width:700px){.pf-games{flex-wrap:nowrap}.pf-tcs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;min-width:0;mask-image:linear-gradient(90deg,#000 85%,transparent)}.pf-tcs::-webkit-scrollbar{display:none}.pf-tc,.pf-j{white-space:nowrap;flex:none}}
 .pf-tc{font-size:12px;padding:3px 9px;border-radius:999px;background:color-mix(in srgb,var(--ink) 6%,transparent);color:var(--mut)}
 .pf-tc.on{color:var(--win);background:color-mix(in srgb,var(--win) 14%,transparent)}
+/* títulos dentro do Sobre nós (linhas "## " na folha) */
+.about h3{font:700 22px/1.2 "Barlow Condensed",sans-serif;letter-spacing:.01em;margin:22px 0 6px;color:var(--ink)}
+.about h3:first-child{margin-top:2px;font-size:26px}
 /* barrinha de jogos no plantel */
 @media(max-width:700px){.plt th.c,.plt td.c{padding-left:4px;padding-right:4px}.plt th.n,.plt td.n{padding-left:10px;padding-right:4px}.plt .jpill{min-width:26px;padding:1px 6px;font-size:14px}.plt .pcell{gap:8px}}
 .jpill{display:inline-block;min-width:30px;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--acc) 18%,transparent);color:var(--ink);font:600 15px/1.4 "Barlow Condensed";text-align:center}
@@ -1514,7 +1517,7 @@ function renderPalmares(){
 function renderAbout(id,re,title,sub,tag){
   const secs=[...new Set(ABOUT.filter(a=>re.test(a.sec)).map(a=>a.sec))];
   const body=sec=>{let h='',ul=[];const flush=()=>{if(ul.length)h+=`<ul>${ul.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;ul=[]};
-    ABOUT.filter(a=>a.sec===sec).forEach(a=>{const t=a.text.trim();if(t.startsWith('- '))ul.push(t.slice(2));else{flush();h+=`<p${/^a completar/i.test(t)?' class="todo"':''}>${esc(t)}</p>`}});flush();return `<div class="about">${h}</div>`};
+    ABOUT.filter(a=>a.sec===sec).forEach(a=>{const t=a.text.trim();if(t.startsWith('- '))ul.push(t.slice(2));else if(t.startsWith('## ')){flush();h+=`<h3>${esc(t.slice(3))}</h3>`}else{flush();h+=`<p${/^a completar/i.test(t)?' class="todo"':''}>${esc(t)}</p>`}});flush();return `<div class="about">${h}</div>`};
   $('#v-'+id).innerHTML=`<div class="stack"><div class="panel chead rise"><div class="tlogo big"><span class="tl-img" style="background:${TLOGOS.arc[1]}"><img src="${TLOGOS.arc[0]}" alt=""></span></div><div class="ch-main"><span class="tag">${tag}</span><h2>${title}</h2><div class="ch-meta"><span class="tag">${sub}</span></div></div></div>
   ${secs.map(s=>panel(esc(s),'',body(s))).join('')}</div>`;
 }
