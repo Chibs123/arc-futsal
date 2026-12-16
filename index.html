@@ -591,7 +591,8 @@ dialog#dlg,dialog#dlg:focus,dialog#dlg:focus-visible{outline:none}
 @media(min-width:1180px){.pillars{grid-template-columns:repeat(4,minmax(0,1fr))}}
 /* barrinha de jogos no plantel */
 @media(max-width:700px){.plt th.c,.plt td.c{padding-left:4px;padding-right:4px}.plt th.n,.plt td.n{padding-left:10px;padding-right:4px}.plt .jpill{min-width:26px;padding:1px 6px;font-size:14px}.plt .pcell{gap:8px}}
-.pl-loan{margin-left:6px;font-size:11.5px;padding:1px 7px;vertical-align:1px;white-space:nowrap}
+.ln-ic{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:var(--loan);color:var(--acc2);margin-left:6px;vertical-align:-3px}.ln-tx{display:block;color:var(--acc2);font-size:12.5px;margin-top:1px}.ln-tx svg{vertical-align:-1px;margin-right:2px}
+.ln-ic{display:none}@media(max-width:700px){.ln-ic{display:inline-flex}.ln-tx{display:none}}
 .jpill{display:inline-block;min-width:30px;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--acc) 18%,transparent);color:var(--ink);font:600 15px/1.4 "Barlow Condensed";text-align:center}
 /* linhas que abrem um jogador */
 tr:has([data-player]),.mini>div:has([data-player]){cursor:pointer}
@@ -1513,7 +1514,7 @@ const DEVOS=[
  {date:'2026-11-30',title:'De todo o coração',ref:'Colossenses 3:23',verse:'E, tudo quanto fizerdes, fazei-o de todo o coração, como ao Senhor e não aos homens.',author:'Autor por definir',body:'Texto de exemplo. Reflexão sobre dar o melhor em cada jogo, ganhando ou perdendo, como serviço a Deus.',example:true},
  {date:'2026-11-23',title:'A força que vem de Cristo',ref:'Filipenses 4:13',verse:'Posso todas as coisas em Cristo, que me fortalece.',author:'Autor por definir',body:'Texto de exemplo. Reflexão sobre os momentos difíceis da época e onde vamos buscar forças.',example:true}];
 // Jogador emprestado a esta equipa (vem da folha Mercado)
-const loanB=(n,team)=>{const t=TRANSFERS.find(t=>t.name===n&&/empr/i.test(t.type)&&t.to===team);return t?` <span class="badge loan pl-loan">Emprestado pelo ${esc(t.from)}</span>`:''};
+const loanB=(n,team)=>{const t=TRANSFERS.find(t=>t.name===n&&/empr/i.test(t.type)&&t.to===team);if(!t)return '';const f=esc(t.from);return `<span class="ln-ic" title="Emprestado pelo ${f}" aria-label="Emprestado pelo ${f}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg></span><span class="ln-tx" title="Emprestado pelo ${f}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg> ${f}</span>`};
 const exB=d=>d.example?'<span class="badge loan">Exemplo</span>':'';
 function devoAside(){const d=DEVOS[0];if(!d)return '';
   return `<section class="panel devo rise"><div class="pb"><div class="nx-top"><span class="kick"><i></i>Devocional da semana</span>${exB(d)}</div><h3>${esc(d.title)}</h3><blockquote>“${esc(d.verse)}”<cite>${esc(d.ref)}</cite></blockquote><div class="devo-f"><span class="tag">${esc(fmtDate(d.date,{day:'numeric',month:'long'}))} · ${esc(d.author)}</span><button class="btn sm" data-devo="0">Ler</button></div><button class="btn devo-all" data-go="devocionais">Todos os devocionais</button></div></section>`}
