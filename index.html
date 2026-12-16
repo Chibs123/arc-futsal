@@ -1169,7 +1169,7 @@ const crestColor = (t) => TEAM_COLORS[t] || '#555';
 <script>
 {
 const VIEWS=[['noticias','Notícias & Mercado'],['invernal','Taça Invernal'],['linha','Taça da Linha'],['equipas','Equipas & Plantéis'],['ranking','Ranking & Estatísticas'],['jogos','Calendário']];
-let team='Metamorfose', sort={k:'goals',d:-1};
+let team=(()=>{try{return localStorage.getItem('arc-team')}catch(_){}})()||'Metamorfose', sort={k:'goals',d:-1};
 const $=(s)=>document.querySelector(s);
 const crest=(t,c='dot')=>LOGOS[t]?`<span class="${c} logo" style="background:${LOGOS[t][1]}"><img src="${LOGOS[t][0]}" alt=""></span>`:`<span class="${c}" style="background:${crestColor(t)}">${initials(t)}</span>`;
 const TROPHY='<svg viewBox="0 0 24 24" width="55%" height="55%" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg>';
@@ -1258,6 +1258,8 @@ function teamSide(){
   return `<div class="stack">${sc}${nx?`<div class="dsk">${nx}</div>`:''}</div>`;
 }
 function renderTeams(){
+  if(!TEAMS_DATA[team])team=TEAMS_DATA['Metamorfose']?'Metamorfose':Object.keys(TEAMS_DATA)[0];
+  try{localStorage.setItem('arc-team',team)}catch(_){}
   const d=TEAMS_DATA[team];
   $('#v-equipas').innerHTML=`<div class="stack">${panel('Escolher equipa',`<span class="pnav"><button data-pscroll="-1" aria-label="Equipas anteriores"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button data-pscroll="1" aria-label="Equipas seguintes"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></span>`,`<div class="pwrap"><div class="pills" id="pills">${TEAMS_ORDER.map(t=>`<button class="pill" data-team="${esc(t)}" aria-pressed="${t===team}">${crest(t)}${esc(t)}</button>`).join('')}</div></div>`)}
   <div class="panel"><div class="pb"><div class="tprof">${crest(team,'bigcrest')}<div><h2>${esc(team)}</h2><div class="tag">Ranking ARC: ${esc(d.rankingPos||'—')} · ${esc(d.rankingPts||'sem pontuação')}</div><div class="troph">${(d.trophies||[]).map(t=>`<span class="badge ok">${esc(t)}</span>`).join('')||`<span class="badge">Sem pódios em ${SL()}</span>`}</div></div></div>
