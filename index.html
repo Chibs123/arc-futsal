@@ -1110,11 +1110,15 @@ function gamesPlayed(name,compShort,teamF){let g=0,found=false;
   return found?g:null}
 // Desempate dos marcadores: mais golos, depois menos jogos, depois mais MoTM.
 const scorerSort = (a, b) => b.goals - a.goals || a.games - b.games || b.motm - a.motm || a.name.localeCompare(b.name);
-function players(comp = 'all', team = 'all', q = '') {
+function players(comp = 'all', team = 'all', q = '', withAll = false) {
   const map = new Map();
   PLAYER_STATS.filter(p => (comp === 'all' || p.comp === comp) && (team === 'all' || p.team === team))
     .forEach(p => { const k = p.name + '|' + p.team; const o = map.get(k) || { name: p.name, team: p.team, goals: 0, motm: 0, yc: 0, rc: 0, games: 0 };
       o.goals += p.goals; o.motm += p.motm; o.yc += p.yc; o.rc += p.rc; o.games += gamesOf(p.team, p.comp); map.set(k, o); });
+  // withAll: junta também os inscritos sem golos, MVP nem cartões (com zeros)
+  if (withAll) TEAMS_ORDER.forEach(t => { if (team !== 'all' && t !== team) return;
+    (TEAMS_DATA[t]?.athletes || []).forEach(a => { const ins = Object.entries(COMPS).some(([k, c]) => a[k] && (comp === 'all' || c.name.startsWith(comp) || comp.startsWith(c.name.replace(/\s*\d{4}$/, ''))));
+      const k = a.name + '|' + t; if (ins && !map.has(k)) map.set(k, { name: a.name, team: t, goals: 0, motm: 0, yc: 0, rc: 0, games: 0 }); }); });
   map.forEach(o => { const g = gamesPlayed(o.name, comp === 'all' ? '' : comp, o.team); if (g != null) o.games = g; });
   const s = q.trim().toLowerCase();
   return [...map.values()].filter(p => !s || p.name.toLowerCase().includes(s)).sort(scorerSort);
@@ -1252,7 +1256,7 @@ function renderRanking(){
   ['#sq','#st','#sc'].forEach(s=>$(s).addEventListener('input',renderStats));renderStats();
 }
 function renderStats(){
-  const rows=players($('#sc').value,$('#st').value,$('#sq').value).sort((a,b)=>(a[sort.k]-b[sort.k])*sort.d||b.goals-a.goals);
+  const rows=players($('#sc').value,$('#st').value,$('#sq').value,true).sort((a,b)=>(a[sort.k]-b[sort.k])*sort.d||b.goals-a.goals);
   $('#gsw').classList.remove('all');$('#gsm').innerHTML=moreBtn(rows.length,15);
   $('#gs').innerHTML=rows.length?rows.map((p,i)=>`<tr class="${i>=15?'xr':''}"><td class="pos">${i+1}</td>${pc(p)}<td class="n"><b>${p.goals}</b></td><td class="n">${p.games}</td><td class="n">${p.motm}</td><td class="n">${p.yc}</td><td class="n">${p.rc}</td></tr>`).join(''):`<tr><td colspan="8" style="color:var(--mut)">Nenhum jogador encontrado.</td></tr>`;
 }
