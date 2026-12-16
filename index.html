@@ -1348,6 +1348,8 @@ function buildNav(){const b=(k,l)=>`<button role="tab" id="t-${k}" data-go="${k}
  $('#t-tacas').onclick=()=>tacas(!sh.classList.contains('open'));}
 function tacas(o){const sh=document.getElementById('tsheet'),t=document.getElementById('t-tacas');sh.classList.toggle('open',o);t&&t.setAttribute('aria-expanded',o);if(o)sh.querySelector('button')?.focus()}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('tsheet')?.classList.contains('open'))tacas(false)});
+// Tocar fora do painel das Taças (noutro ícone ou na página) fecha-o
+document.addEventListener('click',e=>{const sh=document.getElementById('tsheet');if(sh?.classList.contains('open')&&!e.target.closest('#tsheet,#t-tacas'))tacas(false)},true);
 
 
 // Prémios individuais: o Chibs vai enviar. Formato: 'Nome do jogador': ['Melhor marcador · Taça Invernal 2026', ...]
