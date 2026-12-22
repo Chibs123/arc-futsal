@@ -129,6 +129,16 @@ tr.q td:first-child{box-shadow:inset 3px 0 var(--win)}
 .m .row b{font:700 20px "Barlow Condensed";font-variant-numeric:tabular-nums}
 .m .row.w .tl{color:var(--ink)}.m .row.l .tl{color:var(--mut);font-weight:500}
 .m .meta{font-size:12.5px;color:var(--mut);display:flex;justify-content:space-between;gap:6px}
+.mclk{cursor:pointer;transition:border-color .15s,transform .15s}.mclk:hover{border-color:var(--soft)}.mclk:focus-visible{outline:2px solid var(--acc);outline-offset:2px}.mclk .tl{pointer-events:none}.mev{font-style:normal;color:var(--win);font-size:9px;margin-left:4px;vertical-align:1px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.md{text-align:center}.md-k{margin:0 0 14px;color:var(--mut);font-size:13px;text-transform:uppercase;letter-spacing:.06em}
+.md-sc{display:flex;align-items:center;justify-content:center;gap:14px}.md-sc b{font-family:"Barlow Condensed",Barlow,sans-serif;font-size:56px;font-weight:700;line-height:1}.md-x{color:var(--mut);font-size:30px}.mdcr{display:grid;place-items:center;width:64px;height:64px;border-radius:14px;overflow:hidden;font:700 20px Barlow,sans-serif;color:#fff}.mdcr img{width:100%;height:100%;object-fit:contain}
+.md-pen{margin:6px 0 0;color:var(--acc2);font-size:14px}
+.md-sides{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px;text-align:left}.md-side{background:var(--field);border:1px solid var(--line);border-radius:12px;padding:12px}
+.md-team{display:flex;align-items:center;gap:8px;background:none;border:0;color:var(--ink);font:600 15px Barlow,sans-serif;padding:0;cursor:pointer;text-align:left}.md-team:hover span{text-decoration:underline}
+.md-ev{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}.md-ev li{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--soft)}.md-ev small{color:var(--mut)}
+.mi{display:inline-block;flex:none;width:12px;height:12px;border-radius:50%}.mi.g{background:var(--ink);box-shadow:inset 0 0 0 3px var(--panel)}.mi.y{width:9px;height:12px;border-radius:2px;background:var(--acc2)}.mi.r{width:9px;height:12px;border-radius:2px;background:#e5484d}.mi.s{background:var(--acc2);clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);width:14px;height:14px;margin-right:6px;vertical-align:-2px}
+.md-mvp{margin:14px 0 0;color:var(--soft);font-size:14px}.md-none{margin:16px 0 0;color:var(--mut);font-size:14px}
+@media(max-width:520px){.md-sides{grid-template-columns:1fr}.md-sc b{font-size:44px}}
 .m.final{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
 .mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
 .filters{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
@@ -1177,7 +1187,21 @@ document.getElementById('arclogo').src=TLOGOS.arc[0];document.querySelector('.ar
 
 const tl=(t)=>`<button class="tl" data-team="${esc(t)}">${crest(t)}${esc(t)}</button>`;
 const panel=(title,tag,body,flush)=>`<div class="panel"><div class="ph"><h2>${title}</h2>${tag?`<span class="tag">${tag}</span>`:''}</div>${flush?body:`<div class="pb">${body}</div>`}</div>`;
-const match=(m)=>{const hw=m.winner==='home',aw=m.winner==='away';return `<div class="m${m.isFinal?' final':''}"><div class="meta"><span>${esc(m.round)}</span><span>${m.pen?esc(m.pen):m.phase}</span></div><div class="row ${hw?'w':aw?'l':''}">${tl(m.home)}<b>${m.hs}</b></div><div class="row ${aw?'w':hw?'l':''}">${tl(m.away)}<b>${m.as}</b></div></div>`};
+const tlS=(t)=>`<span class="tl">${crest(t)}${esc(t)}</span>`;
+const match=(m)=>{const hw=m.winner==='home',aw=m.winner==='away',i=MATCHES.indexOf(m),ev=m.id&&MATCH_EV[m.id]?.length;return `<div class="m mclk${m.isFinal?' final':''}" role="button" tabindex="0" data-mi="${i}" aria-label="${esc(m.home+' '+m.hs+'–'+m.as+' '+m.away)}. Ver detalhes do jogo"><div class="meta"><span>${esc(m.round)}</span><span>${m.pen?esc(m.pen):m.phase}${ev?' <i class="mev" title="Com marcadores">●</i>':''}</span></div><div class="row ${hw?'w':aw?'l':''}">${tlS(m.home)}<b>${m.hs}</b></div><div class="row ${aw?'w':hw?'l':''}">${tlS(m.away)}<b>${m.as}</b></div></div>`};
+// ---- Detalhe de um jogo (marcadores, cartões, Homem do jogo vêm da folha Eventos, coluna Jogo) ----
+let MATCH_EV={};
+function openMatch(i){const m=MATCHES[i];if(!m)return;const ev=(m.id&&MATCH_EV[m.id])||[];
+  const side=t=>{const E=ev.filter(e=>e.team===t),row=(k,ic)=>E.filter(e=>e.type===k).map(e=>`<li>${ic}<span>${e.name?pb(e.name):'<em>Autogolo</em>'}${e.qty>1?` <small>×${e.qty}</small>`:''}</span></li>`).join('');
+    const g=row('goals','<i class="mi g" aria-label="Golo"></i>')+row('og','<i class="mi g" aria-label="Autogolo"></i>'),c=row('yc','<i class="mi y" aria-label="Cartão amarelo"></i>')+row('rc','<i class="mi r" aria-label="Cartão vermelho"></i>');
+    return `<div class="md-side"><button class="md-team" data-team="${esc(t)}">${crest(t)}<span>${esc(t)}</span></button>${g||c?`<ul class="md-ev">${g}${c}</ul>`:''}</div>`};
+  const mvp=ev.filter(e=>e.type==='motm');
+  openDlg(`<div class="md"><p class="md-k">${esc(m.comp)} · ${esc(m.round)}</p><h2 id="dlg-t" class="sr-only">${esc(m.home)} ${m.hs}–${m.as} ${esc(m.away)}</h2>
+  <div class="md-sc"><span class="md-c">${crest(m.home,'mdcr')}</span><b>${m.hs}</b><span class="md-x">–</span><b>${m.as}</b><span class="md-c">${crest(m.away,'mdcr')}</span></div>${m.pen?`<p class="md-pen">${esc(m.pen)}</p>`:''}
+  ${ev.length?`<div class="md-sides">${side(m.home)}${side(m.away)}</div>${mvp.length?`<p class="md-mvp"><i class="mi s" aria-hidden="true"></i>Homem do jogo: ${mvp.map(e=>pb(e.name)).join(', ')}</p>`:''}`
+  :`<div class="md-sides">${side(m.home)}${side(m.away)}</div><p class="md-none">Os marcadores deste jogo ainda não estão registados.</p>`}</div>`)}
+document.addEventListener('click',e=>{const c=e.target.closest('.mclk');if(c&&!e.target.closest('button,a'))openMatch(+c.dataset.mi)});
+document.addEventListener('keydown',e=>{const c=e.target.closest?.('.mclk');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openMatch(+c.dataset.mi)}});
 const standings=(g,rows)=>panel(`Grupo ${g}`,'Top 2 apuram',`<div class="scroll"><table><thead><tr><th>#</th><th>Equipa</th><th class="n">P</th><th class="n">J</th><th class="n">V</th><th class="n">E</th><th class="n">D</th><th class="n hm">GM</th><th class="n hm">GS</th><th class="n">DG</th></tr></thead><tbody>${rows.map(r=>`<tr class="${r.pos<=2?'q':''}"><td class="pos">${r.pos}</td><td>${tl(r.team)}</td><td class="n"><b>${r.pts}</b></td><td class="n">${r.j}</td><td class="n">${r.v}</td><td class="n">${r.e}</td><td class="n">${r.d}</td><td class="n hm">${r.gp}</td><td class="n hm">${r.gc}</td><td class="n">${r.sg>0?'+':''}${r.sg}</td></tr>`).join('')}</tbody></table></div>`,true);
 const bracket=(k)=>{const ff=matchesOf(k,'FF');const sf=ff.filter(m=>m.round.startsWith('Meia'));const fin=ff.find(m=>m.isFinal);const third=ff.find(m=>m.round.startsWith('3'));return `<div class="bracket"><div class="col"><h4>Meias-finais</h4>${sf.map(match).join('')}</div><div class="col"><h4>Final</h4>${match(fin)}</div><div class="col"><h4>3.º / 4.º lugar</h4>${match(third)}</div></div>`};
 const pb=(n,inner)=>`<button class="plink" data-player="${esc(n)}">${inner||esc(n)}</button>`;
@@ -1668,6 +1692,8 @@ function applySheet(S){
     const name=PL[r.Jogador]?.Nome||r.Nome||r.Jogador,team=tn(r.Equipa||PL[r.Jogador]?.Equipa),comp=tShort(r.Torneio),key=[r.Jogador,team,comp].join('|');
     const o=P.get(key)||{name,team,comp,goals:0,motm:0,yc:0,rc:0,ast:0};o[k]+=num(r.Quantidade||1);P.set(key,o)});
   refill(PLAYER_STATS,[...P.values()]);
+  const KE={...K,'autogolo':'og'};MATCH_EV={};S.Eventos.forEach(r=>{const k=KE[(r.Tipo||'').toLowerCase()];if(!k||!r.Jogo)return;
+    (MATCH_EV[r.Jogo]=MATCH_EV[r.Jogo]||[]).push({type:k,name:r.Jogador?(PL[r.Jogador]?.Nome||r.Nome||r.Jogador):'',team:tn(r.Equipa||PL[r.Jogador]?.Equipa),qty:num(r.Quantidade||1)})});
   // Ranking (o do Mateus, copiado da folha): usa a última edição
   const eds=[...new Set(S.Ranking.map(r=>r['Edição do ranking']))],ed=eds[eds.length-1];
   const rk=S.Ranking.filter(r=>r['Edição do ranking']===ed&&r.Equipa).map(r=>({pos:num(r['Posição']),team:tn(r.Equipa),pts:num(r['Pontuação']),games:num(r.Jogos)})).sort((a,b)=>a.pos-b.pos);
