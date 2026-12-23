@@ -137,7 +137,7 @@ tr.q td:first-child{box-shadow:inset 3px 0 var(--win)}
 .md-team{display:flex;align-items:center;gap:8px;background:none;border:0;color:var(--ink);font:600 15px Barlow,sans-serif;padding:0;cursor:pointer;text-align:left}.md-team:hover span{text-decoration:underline}
 .md-ev{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}.md-ev li{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--soft)}.md-ev small{color:var(--mut)}
 .mi{display:inline-block;flex:none;width:12px;height:12px;border-radius:50%}.mi.g{background:var(--ink);box-shadow:inset 0 0 0 3px var(--panel)}.mi.y{width:9px;height:12px;border-radius:2px;background:var(--acc2)}.mi.r{width:9px;height:12px;border-radius:2px;background:#e5484d}.mi.s{background:var(--acc2);clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);width:14px;height:14px;margin-right:6px;vertical-align:-2px}
-.md-mvp{margin:14px 0 0;color:var(--soft);font-size:14px}.md-none{margin:16px 0 0;color:var(--mut);font-size:14px}
+.md-og{color:var(--mut);font-size:13px}.md-mvp{margin:14px 0 0;color:var(--soft);font-size:14px}.md-none{margin:16px 0 0;color:var(--mut);font-size:14px}
 @media(max-width:520px){.md-sides{grid-template-columns:1fr}.md-sc b{font-size:44px}}
 .m.final{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
 .mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
@@ -1192,7 +1192,7 @@ const match=(m)=>{const hw=m.winner==='home',aw=m.winner==='away',i=MATCHES.inde
 // ---- Detalhe de um jogo (marcadores, cartões, Homem do jogo vêm da folha Eventos, coluna Jogo) ----
 let MATCH_EV={};
 function openMatch(i){const m=MATCHES[i];if(!m)return;const ev=(m.id&&MATCH_EV[m.id])||[];
-  const side=t=>{const E=ev.filter(e=>e.team===t),row=(k,ic)=>E.filter(e=>e.type===k).map(e=>`<li>${ic}<span>${e.name?pb(e.name):'<em>Autogolo</em>'}${e.qty>1?` <small>×${e.qty}</small>`:''}</span></li>`).join('');
+  const side=t=>{const E=ev.filter(e=>e.team===t),row=(k,ic)=>E.filter(e=>e.type===k).map(e=>`<li>${ic}<span>${e.type==='og'?(e.name?`${pb(e.name)} <em class="md-og">(autogolo)</em>`:'<em>Autogolo</em>'):pb(e.name)}${e.qty>1?` <small>×${e.qty}</small>`:''}</span></li>`).join('');
     const g=row('goals','<i class="mi g" aria-label="Golo"></i>')+row('og','<i class="mi g" aria-label="Autogolo"></i>'),c=row('yc','<i class="mi y" aria-label="Cartão amarelo"></i>')+row('rc','<i class="mi r" aria-label="Cartão vermelho"></i>');
     return `<div class="md-side"><button class="md-team" data-team="${esc(t)}">${crest(t)}<span>${esc(t)}</span></button>${g||c?`<ul class="md-ev">${g}${c}</ul>`:''}</div>`};
   const mvp=ev.filter(e=>e.type==='motm');
